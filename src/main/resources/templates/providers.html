@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasySeva | Find Local Providers</title>
+    <style>
+        :root {
+            --primary: #18794e;
+            --primary-hover: #13603e;
+            --primary-light: #e7f5eb;
+            --primary-dark: #173d2c;
+            --text-dark: #20302a;
+            --text-muted: #596a61;
+            --border-color: #e2e8e3;
+            --bg-light: #f7faf7;
+            --white: #ffffff;
+            --whatsapp-green: #25D366;
+            --whatsapp-hover: #1ebe5d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        /* Header Navigation */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 8%;
+            background: var(--white);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            color: var(--primary);
+            font-size: 24px;
+            font-weight: 800;
+            text-decoration: none;
+            letter-spacing: -0.5px;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        nav a {
+            color: var(--text-dark);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+        }
+
+        .btn-nav-primary {
+            background: var(--primary);
+            color: white !important;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .btn-nav-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        /* Main Container */
+        main {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .page-header {
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            color: var(--primary-dark);
+            font-size: 28px;
+            margin-bottom: 6px;
+        }
+
+        .page-header p {
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+
+        /* Filter Control Panel */
+        .filter-panel {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: 2fr 1.5fr 1fr auto;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .form-group label {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+        }
+
+        .form-control {
+            padding: 10px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
+            color: var(--text-dark);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 18px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-outline {
+            background: white;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary-light);
+        }
+
+        /* GPS Status Bar */
+        .gps-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .gps-status {
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .gps-status.active {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* Fallback section */
+        .fallback-box {
+            display: none;
+            background: #fffdf5;
+            border: 1px solid #f6e05e;
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 14px;
+            font-size: 14px;
+        }
+
+        .fallback-box.show {
+            display: block;
+        }
+
+        /* Provider Cards Grid */
+        .providers-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .provider-card {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            transition: box-shadow 0.2s, transform 0.2s;
+            position: relative;
+        }
+
+        .provider-card:hover {
+            box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+            transform: translateY(-2px);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .provider-title-group h2 {
+            font-size: 20px;
+            color: var(--primary-dark);
+            margin-bottom: 4px;
+        }
+
+        .badges-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin-top: 4px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 10px;
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-category {
+            background: #edf2f7;
+            color: #4a5568;
+            text-transform: capitalize;
+        }
+
+        .badge-distance {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge-available {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .badge-rating {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .badge-verified {
+            background: #e7f5eb;
+            color: var(--primary);
+        }
+
+        .provider-desc {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 14px;
+            line-height: 1.5;
+        }
+
+        .provider-address {
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+            font-size: 13px;
+            color: #4b5563;
+            margin-bottom: 18px;
+        }
+
+        /* Action Buttons Grid */
+        .actions-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-top: 16px;
+            border-top: 1px dashed var(--border-color);
+        }
+
+        .btn-call {
+            background: #2563eb;
+            color: white;
+        }
+        .btn-call:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-whatsapp {
+            background: var(--whatsapp-green);
+            color: white;
+        }
+        .btn-whatsapp:hover {
+            background: var(--whatsapp-hover);
+        }
+
+        .btn-website {
+            background: #475569;
+            color: white;
+        }
+        .btn-website:hover {
+            background: #334155;
+        }
+
+        .btn-external-booking {
+            background: #7c3aed;
+            color: white;
+        }
+        .btn-external-booking:hover {
+            background: #6d28d9;
+        }
+
+        .btn-directions {
+            background: #f8fafc;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+        }
+        .btn-directions:hover {
+            background: #e2e8f0;
+        }
+
+        /* Empty State */
+        .empty-state {
+            background: var(--white);
+            border: 1px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 45px 20px;
+            text-align: center;
+            color: var(--text-muted);
+            margin: 20px 0;
+        }
+
+        .empty-state h3 {
+            color: var(--primary-dark);
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            max-width: 500px;
+            margin: 0 auto 18px;
+            font-size: 14px;
+        }
+
+        /* Spinner */
+        .spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(24, 121, 78, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                padding: 14px 5%;
+            }
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+            .gps-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .actions-grid {
+                flex-direction: column;
+            }
+            .actions-grid a {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <a href="/" class="logo">EasySeva</a>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/services">Services</a>
+        <a href="/providers" style="color: var(--primary); font-weight: 700;">Find Providers</a>
+
+        <!-- Guest links -->
+        <span th:if="${currentUser == null}" style="display: flex; gap: 10px; align-items: center;">
+            <a href="/login">Login</a>
+            <a href="/register" class="btn-nav-primary">Register</a>
+        </span>
+
+        <!-- Provider logged in -->
+        <span th:if="${currentUser != null and currentUser.isProvider()}" style="display: flex; gap: 10px; align-items: center;">
+            <a href="/provider/dashboard" class="btn-nav-primary">Provider Dashboard</a>
+            <a href="/logout">Logout</a>
+        </span>
+
+        <!-- Customer logged in -->
+        <span th:if="${currentUser != null and currentUser.isCustomer()}" style="display: flex; gap: 10px; align-items: center;">
+            <a href="/customer/dashboard" class="btn-nav-primary">My Dashboard</a>
+            <a href="/logout">Logout</a>
+        </span>
+    </nav>
+</header>
+
+<main>
+
+    <div class="page-header">
+        <h1>Discover Verified Local Providers</h1>
+        <p>Directly connect with nearby verified professionals via Call, WhatsApp, Website, or Google Maps directions.</p>
+    </div>
+
+    <!-- Filter Control Panel -->
+    <div class="filter-panel">
+        <form action="/providers" method="get" id="filterForm">
+            <!-- Hidden coordinates fields -->
+            <input type="hidden" name="latitude" id="latitudeInput" th:value="${latitude}">
+            <input type="hidden" name="longitude" id="longitudeInput" th:value="${longitude}">
+
+            <div class="filter-grid">
+                <!-- Search Input -->
+                <div class="form-group">
+                    <label for="q">Keyword or Service Name</label>
+                    <input type="text"
+                           id="q"
+                           name="q"
+                           class="form-control"
+                           placeholder="e.g. Electrician, Clinic, Apollo, Plumber..."
+                           th:value="${searchQuery}">
+                </div>
+
+                <!-- Category Filter -->
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <select name="category" id="category" class="form-control" onchange="document.getElementById('filterForm').submit()">
+                        <option value="all" th:selected="${category == 'all'}">All Categories</option>
+                        <option th:each="cat : ${categories}"
+                                th:value="${cat.id}"
+                                th:text="${cat.icon + ' ' + cat.name}"
+                                th:selected="${category == cat.id}">
+                            Healthcare
+                        </option>
+                    </select>
+                </div>
+
+                <!-- Distance Radius Filter -->
+                <div class="form-group">
+                    <label for="radius">Radius (Distance)</label>
+                    <select name="radius" id="radius" class="form-control" onchange="document.getElementById('filterForm').submit()">
+                        <option value="2" th:selected="${radius == 2.0}">Within 2 km</option>
+                        <option value="5" th:selected="${radius == 5.0}">Within 5 km</option>
+                        <option value="10" th:selected="${radius == 10.0 || radius == null}">Within 10 km</option>
+                        <option value="20" th:selected="${radius == 20.0}">Within 20 km</option>
+                        <option value="50" th:selected="${radius == 50.0}">Within 50 km</option>
+                    </select>
+                </div>
+
+                <!-- Search Button -->
+                <div class="form-group" style="justify-content: flex-end;">
+                    <label>&nbsp;</label>
+                    <button type="submit" class="btn btn-primary">Search</button>
+                </div>
+            </div>
+
+            <!-- GPS Bar -->
+            <div class="gps-bar">
+                <div class="gps-status" id="gpsStatusIndicator">
+                    <span th:if="${isGpsActive}" class="gps-status active">
+                        📍 <strong>GPS Matching Active:</strong> Showing providers sorted by distance from your location
+                        (<span th:text="${radius} + ' km radius'"></span>)
+                    </span>
+                    <span th:unless="${isGpsActive}" style="color: var(--text-muted);">
+                        📍 GPS matching is inactive. Click below to locate providers near you.
+                    </span>
+                </div>
+
+                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                    <button type="button" class="btn btn-primary" onclick="useCurrentGpsLocation()" id="gpsBtn">
+                        🎯 Use My Current GPS Location
+                    </button>
+                    <button type="button" class="btn btn-outline" onclick="toggleManualLocation()">
+                        ✏️ Enter Location Manually
+                    </button>
+                    <a th:if="${isGpsActive}" href="/providers" class="btn btn-outline" style="color: #64748b; border-color: #cbd5e1;">
+                        ✕ Clear GPS
+                    </a>
+                </div>
+            </div>
+
+            <!-- Fallback manual coordinates/location box -->
+            <div id="manualFallbackBox" class="fallback-box">
+                <p><strong>Manual Location Fallback:</strong> If GPS is disabled or unavailable on your browser, enter coordinates or pick an area below:</p>
+                <div style="display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; align-items: center;">
+                    <input type="number" step="0.0001" id="manualLat" class="form-control" style="width: 140px;" placeholder="Latitude (e.g. 23.03)" th:value="${latitude}">
+                    <input type="number" step="0.0001" id="manualLng" class="form-control" style="width: 140px;" placeholder="Longitude (e.g. 72.55)" th:value="${longitude}">
+                    <button type="button" class="btn btn-primary" onclick="applyManualCoordinates()">Apply Location</button>
+
+                    <span style="font-size: 13px; color: #666;">Or presets:</span>
+                    <button type="button" class="btn btn-outline" style="padding: 6px 10px; font-size: 12px;" onclick="setPreset(23.0304, 72.5567)">Ahmedabad Center (CG Road)</button>
+                    <button type="button" class="btn btn-outline" style="padding: 6px 10px; font-size: 12px;" onclick="setPreset(23.0276, 72.5186)">Satellite / Vastrapur</button>
+                    <button type="button" class="btn btn-outline" style="padding: 6px 10px; font-size: 12px;" onclick="setPreset(23.0425, 72.5714)">Ashram Road</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Provider Listing Section -->
+    <div th:if="${#lists.isEmpty(providers)}" class="empty-state">
+        <h3>No Providers Found Matching Your Criteria</h3>
+        <p>No verified service providers match your current distance radius or search query. Try expanding the radius (e.g., 20 km or 50 km) or selecting "All Categories".</p>
+        <div style="display: flex; gap: 10px; justify-content: center;">
+            <a th:href="@{/providers(category='all', radius='50')}" class="btn btn-primary">
+                View All Nearby Providers (50 km)
+            </a>
+            <a href="/providers" class="btn btn-outline">
+                Reset All Filters
+            </a>
+        </div>
+    </div>
+
+    <div th:unless="${#lists.isEmpty(providers)}" class="providers-list">
+        <div class="provider-card" th:each="provider : ${providers}">
+            <div class="card-top">
+                <div class="provider-title-group">
+                    <h2 th:text="${provider.name}">Provider Name</h2>
+                    <div class="badges-row">
+                        <span class="badge badge-category" th:text="${provider.category}">Healthcare</span>
+                        <span class="badge badge-verified">✓ Verified Provider</span>
+
+                        <!-- Distance badge (if distance is calculated) -->
+                        <span th:if="${provider.distanceKm != null}" class="badge badge-distance">
+                            📍 <span th:text="${provider.formattedDistance}">1.2</span> km away
+                        </span>
+
+                        <!-- Availability badge -->
+                        <span th:if="${provider.availability != null and !#strings.isEmpty(provider.availability)}"
+                              class="badge badge-available">
+                            🕒 <span th:text="${provider.availability}">Available Now</span>
+                        </span>
+
+                        <!-- Rating badge (if genuine rating present) -->
+                        <span th:if="${provider.rating != null}" class="badge badge-rating">
+                            ★ <span th:text="${provider.rating}">4.8</span>
+                            <span th:if="${provider.reviewCount != null}">
+                                (<span th:text="${provider.reviewCount}">42</span>)
+                            </span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Description -->
+            <p class="provider-desc" th:text="${provider.description}">
+                Full provider description detailing services, qualifications, and specialties.
+            </p>
+
+            <!-- Address -->
+            <div class="provider-address">
+                <span>📍</span>
+                <span th:text="${provider.address}">Address of the provider in the locality</span>
+            </div>
+
+            <!-- Direct Contact & Connect Actions -->
+            <div class="actions-grid">
+                <!-- 1. Direct Phone Call -->
+                <a th:if="${provider.phone != null and !#strings.isEmpty(provider.phone)}"
+                   th:href="'tel:' + ${provider.cleanPhone}"
+                   class="btn btn-call"
+                   title="Call this provider directly">
+                    📞 Call Now (<span th:text="${provider.phone}">+91 98765 43210</span>)
+                </a>
+
+                <!-- 2. Direct WhatsApp -->
+                <a th:if="${provider.whatsappNumber != null and !#strings.isEmpty(provider.whatsappNumber)}"
+                   th:href="'https://wa.me/' + ${provider.cleanWhatsapp}"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="btn btn-whatsapp"
+                   title="Chat with provider on WhatsApp">
+                    💬 WhatsApp Chat
+                </a>
+
+                <!-- 3. Official Website (if available) -->
+                <a th:if="${provider.websiteUrl != null and !#strings.isEmpty(provider.websiteUrl)}"
+                   th:href="${provider.websiteUrl}"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="btn btn-website"
+                   title="Visit official provider website">
+                    🌐 Visit Website
+                </a>
+
+                <!-- 4. External Booking / App Page (if available) -->
+                <a th:if="${provider.externalBookingUrl != null and !#strings.isEmpty(provider.externalBookingUrl)}"
+                   th:href="${provider.externalBookingUrl}"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="btn btn-external-booking"
+                   title="Book on external platform or app">
+                    📅 Book on Official App
+                </a>
+
+                <!-- 5. Google Maps Directions -->
+                <a th:href="${provider.googleMapsUrl}"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="btn btn-directions"
+                   title="Get driving / walking directions on Google Maps">
+                    🗺️ Get Directions
+                </a>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<script th:inline="javascript">
+    function useCurrentGpsLocation() {
+        const status = document.getElementById("gpsStatusIndicator");
+        const gpsBtn = document.getElementById("gpsBtn");
+
+        if (!navigator.geolocation) {
+            status.innerHTML = "<span style='color: #dc2626;'>❌ Your browser does not support Geolocation. Please enter coordinates manually below.</span>";
+            toggleManualLocation(true);
+            return;
+        }
+
+        gpsBtn.disabled = true;
+        gpsBtn.innerHTML = "<span class='spinner'></span> Getting GPS Coordinates...";
+        status.innerHTML = "<span class='spinner'></span> Requesting device GPS permission and precise coordinates...";
+
+        navigator.geolocation.getCurrentPosition(
+            function(position) {
+                const lat = position.coords.latitude;
+                const lng = position.coords.longitude;
+
+                document.getElementById("latitudeInput").value = lat;
+                document.getElementById("longitudeInput").value = lng;
+
+                status.innerHTML = "<span style='color: #166534;'>✓ Location acquired! Searching nearby providers...</span>";
+                document.getElementById("filterForm").submit();
+            },
+            function(error) {
+                gpsBtn.disabled = false;
+                gpsBtn.innerHTML = "🎯 Use My Current GPS Location";
+
+                let errorMsg = "Unable to retrieve location.";
+                if (error.code === error.PERMISSION_DENIED) {
+                    errorMsg = "Location permission was denied. Use the manual location fallback below.";
+                } else if (error.code === error.POSITION_UNAVAILABLE) {
+                    errorMsg = "Location information is currently unavailable. Try entering manually.";
+                } else if (error.code === error.TIMEOUT) {
+                    errorMsg = "Location request timed out. Please try again or enter manually.";
+                }
+
+                status.innerHTML = "<span style='color: #dc2626;'>⚠️ " + errorMsg + "</span>";
+                toggleManualLocation(true);
+            },
+            {
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 60000
+            }
+        );
+    }
+
+    function toggleManualLocation(forceShow) {
+        const box = document.getElementById("manualFallbackBox");
+        if (forceShow === true) {
+            box.classList.add("show");
+        } else {
+            box.classList.toggle("show");
+        }
+    }
+
+    function applyManualCoordinates() {
+        const lat = document.getElementById("manualLat").value;
+        const lng = document.getElementById("manualLng").value;
+
+        if (!lat || !lng) {
+            alert("Please enter both latitude and longitude.");
+            return;
+        }
+
+        document.getElementById("latitudeInput").value = lat;
+        document.getElementById("longitudeInput").value = lng;
+        document.getElementById("filterForm").submit();
+    }
+
+    function setPreset(lat, lng) {
+        document.getElementById("manualLat").value = lat;
+        document.getElementById("manualLng").value = lng;
+        document.getElementById("latitudeInput").value = lat;
+        document.getElementById("longitudeInput").value = lng;
+        document.getElementById("filterForm").submit();
+    }
+</script>
+
+</body>
+</html>

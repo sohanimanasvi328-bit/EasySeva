@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Service Details - EasySeva</title>
+
+    <style>
+        :root {
+            --primary: #18794e;
+            --primary-hover: #13603e;
+            --primary-light: #e7f5eb;
+            --primary-dark: #173d2c;
+            --text-dark: #20302a;
+            --text-muted: #596a61;
+            --border-color: #e5ece6;
+            --bg-light: #f7faf7;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-light);
+            margin: 0;
+            padding: 30px 20px;
+            color: var(--text-dark);
+        }
+
+        .details-card {
+            max-width: 600px;
+            margin: 40px auto;
+            background: white;
+            padding: 36px 30px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            border: 1px solid var(--border-color);
+        }
+
+        .icon {
+            font-size: 56px;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            color: var(--primary-dark);
+            font-size: 28px;
+            margin-bottom: 12px;
+        }
+
+        p {
+            color: var(--text-muted);
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .action-button {
+            display: block;
+            background: var(--primary);
+            color: white;
+            padding: 14px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 16px;
+            transition: background 0.2s;
+            margin-bottom: 16px;
+        }
+
+        .action-button:hover {
+            background: var(--primary-hover);
+        }
+
+        .back-link {
+            display: inline-block;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="details-card">
+    <div class="icon" th:text="${service.icon}">🏥</div>
+
+    <h1 th:text="${service.name}">Healthcare</h1>
+
+    <p th:text="${service.description}">
+        Service description detailing available support and facilities.
+    </p>
+
+    <a th:href="@{/providers(category=${service.id})}"
+       th:data-category-name="${service.name}"
+       class="action-button protected-link">
+        📍 Find Nearby <span th:text="${service.name}"></span> Providers
+    </a>
+
+    <a href="/services" class="back-link">
+        ← Back to All Services
+    </a>
+</div>
+
+<div th:replace="~{fragments/auth-modal :: authModal}"></div>
+
+</body>
+</html>

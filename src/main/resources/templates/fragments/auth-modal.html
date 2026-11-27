@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Pinterest-Inspired Authentication Modal Fragment -->
+<div th:fragment="authModal" id="easysevaAuthModal" class="pinterest-modal-overlay" style="display: none;" aria-hidden="true" role="dialog">
+    <div class="pinterest-modal-backdrop" onclick="closeAuthModal()"></div>
+
+    <div class="pinterest-modal-dialog">
+        <!-- Close Button -->
+        <button type="button" class="pinterest-close-btn" onclick="closeAuthModal()" aria-label="Close modal">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </button>
+
+        <!-- Brand Icon -->
+        <div class="pinterest-brand-icon">
+            <div class="brand-glyph">🌱</div>
+        </div>
+
+        <!-- Headline & Dynamic Subtitle -->
+        <h2 class="pinterest-title">Welcome to EasySeva</h2>
+        <p class="pinterest-subtitle" id="authModalSubtitle">
+            Log in or create a free account to discover and directly connect with nearby verified providers.
+        </p>
+
+        <!-- Segmented Pill Switcher (Log In / Sign Up) -->
+        <div class="pinterest-tab-switcher">
+            <button type="button" id="tabLoginBtn" class="pinterest-tab active" onclick="switchAuthTab('login')">
+                Log In
+            </button>
+            <button type="button" id="tabRegisterBtn" class="pinterest-tab" onclick="switchAuthTab('register')">
+                Sign Up
+            </button>
+        </div>
+
+        <!-- Inline Error Alert Message -->
+        <div id="authModalError" class="pinterest-error-banner" style="display: none;"></div>
+
+        <!-- 1. LOGIN VIEW -->
+        <div id="authViewLogin" class="pinterest-view active">
+            <form id="ajaxLoginForm" onsubmit="handleAjaxLogin(event)" action="/login" method="post">
+                <input type="hidden" name="redirect" id="loginRedirectInput" value="/providers">
+
+                <div class="pinterest-field-group">
+                    <label for="modalLoginEmail">Email Address</label>
+                    <input type="email" id="modalLoginEmail" name="email" class="pinterest-input" placeholder="name@example.com" required autocomplete="email">
+                </div>
+
+                <div class="pinterest-field-group">
+                    <label for="modalLoginPassword">Password</label>
+                    <input type="password" id="modalLoginPassword" name="password" class="pinterest-input" placeholder="Enter your password" required autocomplete="current-password">
+                </div>
+
+                <button type="submit" id="modalLoginSubmitBtn" class="pinterest-btn-primary">
+                    <span class="btn-text">Log In</span>
+                    <span class="btn-spinner" style="display: none;"></span>
+                </button>
+            </form>
+
+            <div class="pinterest-switch-footer">
+                <span>New to EasySeva?</span>
+                <button type="button" class="pinterest-text-link" onclick="switchAuthTab('register')">Create an account</button>
+            </div>
+        </div>
+
+        <!-- 2. REGISTRATION VIEW -->
+        <div id="authViewRegister" class="pinterest-view">
+            <form id="ajaxRegisterForm" onsubmit="handleAjaxRegister(event)" action="/register/customer" method="post">
+                <input type="hidden" name="redirect" id="registerRedirectInput" value="/providers">
+
+                <div class="pinterest-field-group">
+                    <label for="modalRegName">Full Name</label>
+                    <input type="text" id="modalRegName" name="name" class="pinterest-input" placeholder="e.g. Ramesh Patel" required autocomplete="name">
+                </div>
+
+                <div class="pinterest-field-group">
+                    <label for="modalRegEmail">Email Address</label>
+                    <input type="email" id="modalRegEmail" name="email" class="pinterest-input" placeholder="name@example.com" required autocomplete="email">
+                </div>
+
+                <div class="pinterest-field-group">
+                    <label for="modalRegPhone">Phone Number (Optional)</label>
+                    <input type="tel" id="modalRegPhone" name="phone" class="pinterest-input" placeholder="+91 98765 43210" autocomplete="tel">
+                </div>
+
+                <div class="pinterest-field-row">
+                    <div class="pinterest-field-group">
+                        <label for="modalRegPassword">Password</label>
+                        <input type="password" id="modalRegPassword" name="password" class="pinterest-input" placeholder="At least 6 characters" minlength="6" required autocomplete="new-password">
+                    </div>
+                    <div class="pinterest-field-group">
+                        <label for="modalRegConfirmPassword">Confirm</label>
+                        <input type="password" id="modalRegConfirmPassword" name="confirmPassword" class="pinterest-input" placeholder="Repeat password" minlength="6" required autocomplete="new-password">
+                    </div>
+                </div>
+
+                <button type="submit" id="modalRegisterSubmitBtn" class="pinterest-btn-primary">
+                    <span class="btn-text">Continue</span>
+                    <span class="btn-spinner" style="display: none;"></span>
+                </button>
+            </form>
+
+            <div class="pinterest-switch-footer">
+                <span>Already have an account?</span>
+                <button type="button" class="pinterest-text-link" onclick="switchAuthTab('login')">Log In</button>
+            </div>
+        </div>
+
+        <!-- Provider Portal Quick Link -->
+        <div class="pinterest-provider-banner">
+            Are you a service provider?
+            <a href="/register/provider" class="pinterest-provider-link">Register your business →</a>
+        </div>
+    </div>
+
+    <!-- Embedded CSS & JS for frictionless, isolated, Pinterest styling -->
+    <style>
+        .pinterest-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .pinterest-modal-backdrop {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            animation: pinterestFadeIn 0.25s ease-out;
+        }
+
+        .pinterest-modal-dialog {
+            position: relative;
+            background: #ffffff;
+            width: 100%;
+            max-width: 440px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: 28px;
+            padding: 36px 32px 28px;
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(0, 0, 0, 0.04);
+            animation: pinterestPopIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            text-align: center;
+            z-index: 1;
+        }
+
+        @keyframes pinterestFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes pinterestPopIn {
+            from {
+                opacity: 0;
+                transform: scale(0.92) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .pinterest-close-btn {
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: #f1f5f9;
+            color: #64748b;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .pinterest-close-btn:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+            transform: scale(1.05);
+        }
+
+        .pinterest-brand-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #e7f5eb 0%, #ccecd6 100%);
+            margin-bottom: 14px;
+            box-shadow: 0 6px 16px rgba(24, 121, 78, 0.15);
+        }
+
+        .brand-glyph {
+            font-size: 28px;
+        }
+
+        .pinterest-title {
+            font-size: 26px;
+            font-weight: 800;
+            color: #173d2c;
+            letter-spacing: -0.5px;
+            margin-bottom: 6px;
+        }
+
+        .pinterest-subtitle {
+            font-size: 14px;
+            color: #64748b;
+            line-height: 1.5;
+            margin-bottom: 22px;
+            padding: 0 8px;
+        }
+
+        /* Pill Tab Switcher */
+        .pinterest-tab-switcher {
+            display: flex;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 9999px;
+            margin-bottom: 22px;
+        }
+
+        .pinterest-tab {
+            flex: 1;
+            padding: 9px 16px;
+            border: none;
+            background: transparent;
+            font-size: 14px;
+            font-weight: 600;
+            color: #64748b;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .pinterest-tab.active {
+            background: #ffffff;
+            color: #18794e;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            font-weight: 700;
+        }
+
+        /* Views */
+        .pinterest-view {
+            display: none;
+            text-align: left;
+        }
+
+        .pinterest-view.active {
+            display: block;
+            animation: pinterestFadeIn 0.2s ease-in;
+        }
+
+        /* Inputs */
+        .pinterest-field-group {
+            margin-bottom: 15px;
+        }
+
+        .pinterest-field-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .pinterest-field-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 5px;
+            letter-spacing: 0.2px;
+        }
+
+        .pinterest-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            font-size: 14px;
+            color: #0f172a;
+            outline: none;
+            background: #ffffff;
+            transition: all 0.2s ease;
+            box-sizing: border-box;
+        }
+
+        .pinterest-input:focus {
+            border-color: #18794e;
+            box-shadow: 0 0 0 4px rgba(24, 121, 78, 0.12);
+        }
+
+        /* Primary Button (Pill) */
+        .pinterest-btn-primary {
+            width: 100%;
+            height: 48px;
+            border: none;
+            border-radius: 9999px;
+            background: #18794e;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            margin-top: 10px;
+            box-shadow: 0 4px 14px rgba(24, 121, 78, 0.25);
+        }
+
+        .pinterest-btn-primary:hover {
+            background: #13603e;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(24, 121, 78, 0.32);
+        }
+
+        .pinterest-btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .pinterest-btn-primary:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Error banner */
+        .pinterest-error-banner {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 16px;
+            text-align: left;
+            animation: pinterestFadeIn 0.2s;
+        }
+
+        .pinterest-switch-footer {
+            margin-top: 18px;
+            text-align: center;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .pinterest-text-link {
+            background: none;
+            border: none;
+            color: #18794e;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            padding: 0 4px;
+            text-decoration: none;
+        }
+
+        .pinterest-text-link:hover {
+            text-decoration: underline;
+        }
+
+        .pinterest-provider-banner {
+            margin-top: 22px;
+            padding-top: 16px;
+            border-top: 1px solid #f1f5f9;
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .pinterest-provider-link {
+            color: #18794e;
+            font-weight: 700;
+            text-decoration: none;
+            margin-left: 4px;
+        }
+
+        .pinterest-provider-link:hover {
+            text-decoration: underline;
+        }
+
+        .btn-spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #ffffff;
+            animation: pinterestSpin 0.7s linear infinite;
+        }
+
+        @keyframes pinterestSpin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 480px) {
+            .pinterest-modal-dialog {
+                padding: 28px 20px 22px;
+                border-radius: 22px;
+            }
+            .pinterest-title {
+                font-size: 22px;
+            }
+            .pinterest-field-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+        }
+    </style>
+
+    <script th:inline="javascript">
+        /* Client State */
+        let easySevaTargetUrl = "/providers";
+        const isUserAuthenticated = /*[[${currentUser != null}]]*/ false;
+
+        function openAuthModal(targetUrl, categoryName, initialTab) {
+            if (isUserAuthenticated) {
+                if (targetUrl) {
+                    window.location.href = targetUrl;
+                }
+                return;
+            }
+
+            easySevaTargetUrl = targetUrl || "/providers";
+
+            document.getElementById("loginRedirectInput").value = easySevaTargetUrl;
+            document.getElementById("registerRedirectInput").value = easySevaTargetUrl;
+
+            const subtitle = document.getElementById("authModalSubtitle");
+            if (categoryName) {
+                subtitle.innerHTML = "Log in or sign up to explore <strong>" + categoryName + "</strong> providers near you.";
+            } else {
+                subtitle.innerText = "Log in or create a free account to discover and directly connect with nearby verified providers.";
+            }
+
+            hideAuthError();
+            switchAuthTab(initialTab || 'login');
+
+            const modal = document.getElementById("easysevaAuthModal");
+            modal.style.display = "flex";
+            modal.setAttribute("aria-hidden", "false");
+            document.body.style.overflow = "hidden"; // Prevent page scrolling
+        }
+
+        function closeAuthModal() {
+            const modal = document.getElementById("easysevaAuthModal");
+            modal.style.display = "none";
+            modal.setAttribute("aria-hidden", "true");
+            document.body.style.overflow = "";
+            hideAuthError();
+        }
+
+        function switchAuthTab(tab) {
+            hideAuthError();
+            const loginBtn = document.getElementById("tabLoginBtn");
+            const regBtn = document.getElementById("tabRegisterBtn");
+            const loginView = document.getElementById("authViewLogin");
+            const regView = document.getElementById("authViewRegister");
+
+            if (tab === 'register') {
+                loginBtn.classList.remove("active");
+                regBtn.classList.add("active");
+                loginView.classList.remove("active");
+                regView.classList.add("active");
+            } else {
+                regBtn.classList.remove("active");
+                loginBtn.classList.add("active");
+                regView.classList.remove("active");
+                loginView.classList.add("active");
+            }
+        }
+
+        function showAuthError(msg) {
+            const banner = document.getElementById("authModalError");
+            banner.innerText = msg;
+            banner.style.display = "block";
+        }
+
+        function hideAuthError() {
+            const banner = document.getElementById("authModalError");
+            banner.style.display = "none";
+            banner.innerText = "";
+        }
+
+        function setBtnLoading(btn, isLoading) {
+            const textSpan = btn.querySelector(".btn-text");
+            const spinnerSpan = btn.querySelector(".btn-spinner");
+            btn.disabled = isLoading;
+            if (isLoading) {
+                textSpan.style.display = "none";
+                spinnerSpan.style.display = "inline-block";
+            } else {
+                textSpan.style.display = "inline-block";
+                spinnerSpan.style.display = "none";
+            }
+        }
+
+        /* AJAX Authentication Handler: Login */
+        async function handleAjaxLogin(event) {
+            event.preventDefault();
+            hideAuthError();
+
+            const btn = document.getElementById("modalLoginSubmitBtn");
+            setBtnLoading(btn, true);
+
+            const email = document.getElementById("modalLoginEmail").value.trim();
+            const password = document.getElementById("modalLoginPassword").value;
+            const redirect = document.getElementById("loginRedirectInput").value;
+
+            try {
+                const response = await fetch('/api/auth/login?redirect=' + encodeURIComponent(redirect), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: email, password: password })
+                });
+
+                const data = await response.json();
+                if (response.ok && data.success) {
+                    window.location.href = data.redirect || easySevaTargetUrl || "/providers";
+                } else {
+                    showAuthError(data.message || "Invalid email or password. Please try again.");
+                    setBtnLoading(btn, false);
+                }
+            } catch (err) {
+                // Fallback to standard form submission if network fetch fails
+                document.getElementById("ajaxLoginForm").submit();
+            }
+        }
+
+        /* AJAX Authentication Handler: Customer Registration */
+        async function handleAjaxRegister(event) {
+            event.preventDefault();
+            hideAuthError();
+
+            const name = document.getElementById("modalRegName").value.trim();
+            const email = document.getElementById("modalRegEmail").value.trim();
+            const phone = document.getElementById("modalRegPhone").value.trim();
+            const password = document.getElementById("modalRegPassword").value;
+            const confirmPassword = document.getElementById("modalRegConfirmPassword").value;
+            const redirect = document.getElementById("registerRedirectInput").value;
+
+            if (password !== confirmPassword) {
+                showAuthError("Passwords do not match.");
+                return;
+            }
+
+            const btn = document.getElementById("modalRegisterSubmitBtn");
+            setBtnLoading(btn, true);
+
+            try {
+                const response = await fetch('/api/auth/register-customer?redirect=' + encodeURIComponent(redirect), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: name,
+                        email: email,
+                        phone: phone,
+                        password: password,
+                        confirmPassword: confirmPassword
+                    })
+                });
+
+                const data = await response.json();
+                if (response.ok && data.success) {
+                    window.location.href = data.redirect || easySevaTargetUrl || "/providers";
+                } else {
+                    showAuthError(data.message || "Registration failed. Please check your information.");
+                    setBtnLoading(btn, false);
+                }
+            } catch (err) {
+                document.getElementById("ajaxRegisterForm").submit();
+            }
+        }
+
+        // Close on ESC key
+        document.addEventListener("keydown", function(e) {
+            if (e.key === "Escape") {
+                closeAuthModal();
+            }
+        });
+
+        // Automatically bind protected links and handle requireAuth param
+        document.addEventListener("DOMContentLoaded", function() {
+            // Intercept all protected links on the page when unauthenticated
+            document.querySelectorAll(".protected-link").forEach(function(el) {
+                el.addEventListener("click", function(e) {
+                    if (!isUserAuthenticated) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        const targetUrl = el.getAttribute("href") || "/providers";
+                        const catName = el.getAttribute("data-category-name") || null;
+                        openAuthModal(targetUrl, catName, 'login');
+                    }
+                });
+            });
+
+            // Check if redirected from a protected route
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get("requireAuth") === "true") {
+                const redirectParam = urlParams.get("redirect") || "/providers";
+                openAuthModal(redirectParam, null, 'login');
+            }
+        });
+    </script>
+</div>
+
+</body>
+</html>
