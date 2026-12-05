@@ -4,161 +4,78 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EasySeva | Customer Registration</title>
-
+    <link rel="stylesheet" href="/css/easyseva.css?v=2">
     <style>
-        :root {
-            --primary: #18794e;
-            --primary-hover: #13603e;
-            --primary-light: #e7f5eb;
-            --primary-dark: #173d2c;
-            --text-dark: #20302a;
-            --text-muted: #596a61;
-            --border-color: #e5ece6;
-            --bg-light: #f7faf7;
-            --white: #ffffff;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background: var(--bg-light);
-            color: var(--text-dark);
-            min-height: 100vh;
-        }
-
-        header {
-            padding: 16px 8%;
-            background: white;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .logo {
-            color: var(--primary);
-            font-size: 24px;
-            font-weight: 800;
-            text-decoration: none;
-        }
-
-        .auth-container {
-            max-width: 480px;
-            margin: 40px auto;
-            padding: 35px 30px;
-            background: white;
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
-            width: 90%;
+        .auth-shell {
+            max-width: 490px;
+            margin: 48px auto;
+            padding: 36px 32px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            box-shadow: var(--shadow-md);
+            width: calc(100% - 32px);
         }
 
         .auth-header {
             text-align: center;
-            margin-bottom: 25px;
+            margin-bottom: 24px;
         }
 
         .auth-header h1 {
-            font-size: 24px;
-            color: var(--primary-dark);
+            font-size: 28px;
             margin-bottom: 6px;
         }
 
         .auth-header p {
-            color: var(--text-muted);
+            color: var(--ink-muted);
             font-size: 14px;
         }
 
         .alert-error {
-            background: #fee2e2;
-            color: #b91c1c;
-            padding: 12px;
-            border-radius: 8px;
-            font-size: 14px;
-            margin-bottom: 20px;
-            border: 1px solid #fca5a5;
+            background: var(--terracotta-soft);
+            color: var(--terracotta-deep);
+            border: 1px solid rgba(194, 109, 74, 0.45);
+            padding: 12px 14px;
+            border-radius: 12px;
+            font-size: 13.5px;
+            font-weight: 600;
+            margin-bottom: 18px;
         }
 
         .field-error {
-            color: #dc2626;
+            color: var(--terracotta-deep);
             font-size: 12px;
-            margin-top: 4px;
-        }
-
-        .form-group {
-            margin-bottom: 16px;
-        }
-
-        .form-group label {
-            display: block;
-            font-size: 13px;
             font-weight: 600;
-            margin-bottom: 5px;
-            color: var(--text-dark);
-        }
-
-        .form-control {
-            width: 100%;
-            padding: 10px 14px;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            font-size: 15px;
-            outline: none;
-            transition: border-color 0.2s;
-        }
-
-        .form-control:focus {
-            border-color: var(--primary);
-        }
-
-        .btn-submit {
-            width: 100%;
-            padding: 13px;
-            background: var(--primary);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: background 0.2s;
-            margin-top: 10px;
-        }
-
-        .btn-submit:hover {
-            background: var(--primary-hover);
         }
 
         .auth-footer {
-            margin-top: 25px;
-            text-align: center;
-            font-size: 14px;
-            color: var(--text-muted);
-            border-top: 1px solid var(--border-color);
+            margin-top: 24px;
             padding-top: 20px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            font-size: 13.5px;
+            color: var(--ink-muted);
         }
 
         .auth-footer a {
-            color: var(--primary);
+            color: var(--forest);
+            font-weight: 700;
             text-decoration: none;
-            font-weight: 600;
         }
     </style>
 </head>
 
 <body>
 
-<header>
-    <a href="/" class="logo">EasySeva</a>
-</header>
+<div th:replace="~{fragments/navbar :: navbar('register')}"></div>
 
 <main>
-    <div class="auth-container">
+    <div class="auth-shell">
         <div class="auth-header">
+            <span class="eyebrow">Customer Sign Up</span>
             <h1>Create Customer Account</h1>
-            <p>Sign up to find and connect with local service providers</p>
+            <p>Sign up to find and directly connect with local service providers</p>
         </div>
 
         <div th:if="${errorMessage != null}" class="alert-error" th:text="${errorMessage}">
@@ -167,43 +84,46 @@
 
         <form action="/register/customer" method="post" th:object="${customerRequest}">
             <input type="hidden" name="redirect" th:value="${redirect}">
-            <div class="form-group">
-                <label for="name">Full Name</label>
-                <input type="text" id="name" th:field="*{name}" class="form-control" placeholder="e.g. Ramesh Patel" required>
+
+            <div class="form-field" style="margin-bottom: 15px;">
+                <label for="name" class="form-label">Full Name</label>
+                <input type="text" id="name" th:field="*{name}" class="input-control" placeholder="e.g. Ramesh Patel" required>
                 <div class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
             </div>
 
-            <div class="form-group">
-                <label for="email">Email Address</label>
-                <input type="email" id="email" th:field="*{email}" class="form-control" placeholder="ramesh@example.com" required>
+            <div class="form-field" style="margin-bottom: 15px;">
+                <label for="email" class="form-label">Email Address</label>
+                <input type="email" id="email" th:field="*{email}" class="input-control" placeholder="ramesh@example.com" required>
                 <div class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
             </div>
 
-            <div class="form-group">
-                <label for="phone">Phone Number (Optional)</label>
-                <input type="tel" id="phone" th:field="*{phone}" class="form-control" placeholder="+91 98765 43210">
+            <div class="form-field" style="margin-bottom: 15px;">
+                <label for="phone" class="form-label">Phone Number (Optional)</label>
+                <input type="tel" id="phone" th:field="*{phone}" class="input-control" placeholder="+91 98765 43210">
             </div>
 
-            <div class="form-group">
-                <label for="password">Password (min 6 characters)</label>
-                <input type="password" id="password" th:field="*{password}" class="form-control" placeholder="••••••••" required>
+            <div class="form-field" style="margin-bottom: 15px;">
+                <label for="password" class="form-label">Password (min 6 characters)</label>
+                <input type="password" id="password" th:field="*{password}" class="input-control" placeholder="••••••••" required>
                 <div class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
             </div>
 
-            <div class="form-group">
-                <label for="confirmPassword">Confirm Password</label>
-                <input type="password" id="confirmPassword" th:field="*{confirmPassword}" class="form-control" placeholder="••••••••" required>
+            <div class="form-field" style="margin-bottom: 20px;">
+                <label for="confirmPassword" class="form-label">Confirm Password</label>
+                <input type="password" id="confirmPassword" th:field="*{confirmPassword}" class="input-control" placeholder="••••••••" required>
             </div>
 
-            <button type="submit" class="btn-submit">Complete Registration</button>
+            <button type="submit" class="btn btn-forest btn-lg" style="width: 100%;">Complete Registration →</button>
         </form>
 
         <div class="auth-footer">
             <p>Already have an account? <a href="/login">Sign in</a></p>
-            <p style="margin-top: 6px;">Are you a service provider? <a href="/register/provider">Register your business</a></p>
+            <p style="margin-top: 6px;">Are you a service provider? <a href="/register/provider" style="color: var(--terracotta-deep);">Register your business</a></p>
         </div>
     </div>
 </main>
+
+<div th:replace="~{fragments/navbar :: footer}"></div>
 
 </body>
 </html>

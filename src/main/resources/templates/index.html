@@ -3,289 +3,368 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EasySeva | Location-Based Service Marketplace</title>
-
+    <title>EasySeva | Find &amp; Connect With Trusted Local Services</title>
+    <link rel="stylesheet" href="/css/easyseva.css?v=2">
     <style>
-        :root {
-            --primary: #18794e;
-            --primary-hover: #13603e;
-            --primary-light: #e7f5eb;
-            --primary-dark: #173d2c;
-            --text-dark: #20302a;
-            --text-muted: #596a61;
-            --border-color: #e5ece6;
-            --bg-light: #f7faf7;
-            --white: #ffffff;
+        /* Crisp Uber + Urban Company Marketplace Homepage */
+        .hero-band {
+            background: #FFFFFF;
+            border-bottom: 1px solid var(--border);
+            padding: 56px 0 64px;
         }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            color: var(--text-dark);
-            background: var(--bg-light);
-            line-height: 1.6;
-        }
-
-        header {
-            display: flex;
-            justify-content: space-between;
+        .hero-split {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 48px;
             align-items: center;
-            padding: 18px 8%;
-            background: var(--white);
-            border-bottom: 1px solid var(--border-color);
-            position: sticky;
-            top: 0;
-            z-index: 100;
         }
 
-        .logo {
-            color: var(--primary);
-            font-size: 26px;
+        .hero-title {
+            font-size: clamp(36px, 4.4vw, 52px);
             font-weight: 800;
-            text-decoration: none;
-            letter-spacing: -0.5px;
+            line-height: 1.08;
+            color: var(--ink);
+            margin-bottom: 16px;
+            letter-spacing: -0.03em;
         }
 
-        nav {
+        .hero-title span {
+            color: var(--terracotta);
+        }
+
+        .hero-sub {
+            font-size: 16px;
+            color: var(--ink-muted);
+            max-width: 520px;
+            margin-bottom: 28px;
+        }
+
+        /* Uber-inspired Floating Search Card */
+        .uber-search-box {
+            background: #FFFFFF;
+            border: 1.5px solid var(--border-strong);
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .search-inputs-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .uber-input-group {
             display: flex;
             align-items: center;
-            gap: 20px;
+            background: var(--cream-surface);
+            border: 1.5px solid transparent;
+            border-radius: 10px;
+            padding: 0 12px;
+            transition: border-color 0.15s, background-color 0.15s;
         }
 
-        nav a {
-            color: var(--text-dark);
-            text-decoration: none;
-            font-size: 15px;
+        .uber-input-group:focus-within {
+            background: #FFFFFF;
+            border-color: var(--ink);
+        }
+
+        .uber-input-icon {
+            color: var(--ink-muted);
+            margin-right: 10px;
+            display: inline-flex;
+            flex-shrink: 0;
+        }
+
+        .uber-input {
+            width: 100%;
+            border: none;
+            background: transparent;
+            padding: 12px 0;
+            font-family: var(--font-sans);
+            font-size: 14px;
             font-weight: 500;
-            transition: color 0.2s;
+            color: var(--ink);
+            outline: none;
         }
 
-        nav a:hover {
-            color: var(--primary);
+        .search-bottom-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
         }
 
-        .btn-nav-primary {
-            background: var(--primary);
-            color: white !important;
-            padding: 9px 18px;
-            border-radius: 6px;
+        .gps-status-line {
+            margin-top: 10px;
+            font-size: 13px;
+            color: var(--ink-subtle);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .gps-status-line.located {
+            color: var(--terracotta-deep);
             font-weight: 600;
         }
 
-        .btn-nav-primary:hover {
-            background: var(--primary-hover);
+        /* Urban Company-style 2x2 Quick Showcase */
+        .uc-showcase-panel {
+            background: var(--cream-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 20px;
         }
 
-        .hero {
-            padding: 80px 8%;
-            background: linear-gradient(180deg, #e7f5eb 0%, #f7faf7 100%);
-            text-align: center;
-        }
-
-        .hero-badge {
-            display: inline-block;
-            background: #dcfce7;
-            color: #15803d;
-            padding: 6px 14px;
-            border-radius: 100px;
+        .uc-showcase-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
             font-size: 13px;
             font-weight: 700;
-            margin-bottom: 18px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+            color: var(--ink-muted);
         }
 
-        .hero h1 {
-            font-size: 46px;
-            font-weight: 800;
-            color: var(--primary-dark);
-            margin-bottom: 18px;
-            line-height: 1.2;
-        }
-
-        .hero p {
-            max-width: 680px;
-            margin: 0 auto 30px;
-            font-size: 18px;
-            line-height: 1.7;
-            color: var(--text-muted);
-        }
-
-        .hero-actions {
-            display: flex;
-            justify-content: center;
-            gap: 14px;
-            flex-wrap: wrap;
-        }
-
-        .button {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 14px 26px;
-            border-radius: 8px;
-            text-decoration: none;
-            font-weight: 700;
-            font-size: 16px;
-            transition: all 0.2s;
-        }
-
-        .btn-primary {
-            background: var(--primary);
-            color: white;
-            box-shadow: 0 4px 14px rgba(24, 121, 78, 0.3);
-        }
-
-        .btn-primary:hover {
-            background: var(--primary-hover);
-            transform: translateY(-2px);
-        }
-
-        .btn-secondary {
-            background: white;
-            color: var(--primary);
-            border: 2px solid var(--primary);
-        }
-
-        .btn-secondary:hover {
-            background: var(--primary-light);
-        }
-
-        .services {
-            padding: 60px 8%;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        .section-header {
-            text-align: center;
-            margin-bottom: 40px;
-        }
-
-        .section-header h2 {
-            font-size: 32px;
-            color: var(--primary-dark);
-            margin-bottom: 10px;
-        }
-
-        .section-header p {
-            color: var(--text-muted);
-            font-size: 16px;
-        }
-
-        .service-grid {
+        .uc-mini-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 22px;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
         }
 
-        .service-card {
-            padding: 30px 22px;
-            background: white;
-            border: 1px solid var(--border-color);
+        .uc-mini-tile {
+            background: #FFFFFF;
+            border: 1px solid var(--border);
             border-radius: 14px;
-            text-align: center;
+            padding: 16px;
             text-decoration: none;
             color: inherit;
-            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .uc-mini-tile:hover {
+            transform: translateY(-2px);
+            border-color: var(--ink);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .uc-mini-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--cream-surface);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .uc-mini-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        /* Category Section */
+        .page-section {
+            padding: 56px 0;
+        }
+
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .section-head h2 {
+            font-size: clamp(26px, 3vw, 34px);
+            font-weight: 800;
+        }
+
+        .uc-cat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 18px;
+        }
+
+        .uc-cat-card {
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+        }
+
+        .uc-cat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--terracotta);
+        }
+
+        .uc-cat-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .uc-cat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: var(--cream-surface);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .uc-cat-card h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .uc-cat-card p {
+            font-size: 13.5px;
+            color: var(--ink-muted);
+            margin-bottom: 16px;
+        }
+
+        .uc-cat-link {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--terracotta);
+        }
+
+        /* Dark Uber-Style Live Discovery Band */
+        .dark-map-band {
+            background: #0F172A;
+            color: #F8FAFC;
+            padding: 64px 0;
+        }
+
+        .dark-map-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: center;
+        }
+
+        .dark-map-band h2 {
+            color: #FFFFFF;
+            font-size: clamp(28px, 3vw, 36px);
+            font-weight: 800;
+            margin-bottom: 14px;
+        }
+
+        .dark-map-band p {
+            color: #94A3B8;
+            font-size: 15px;
+            margin-bottom: 24px;
+        }
+
+        .dark-map-preview {
+            background: #1E293B;
+            border: 1px solid #334155;
+            border-radius: 18px;
+            padding: 20px;
+            min-height: 290px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
         }
 
-        .service-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
-            border-color: var(--primary);
+        .dark-map-canvas {
+            position: relative;
+            height: 175px;
+            border-radius: 12px;
+            background-color: #0F172A;
+            background-image:
+                linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+            background-size: 32px 32px;
+            margin: 14px 0;
+            overflow: hidden;
         }
 
-        .service-card .icon {
-            font-size: 42px;
-            margin-bottom: 14px;
-        }
-
-        .service-card h3 {
-            font-size: 19px;
-            margin-bottom: 8px;
-            color: var(--primary-dark);
-        }
-
-        .service-card p {
-            color: var(--text-muted);
-            font-size: 14px;
-            line-height: 1.5;
-            margin-bottom: 16px;
-        }
-
-        .service-link {
+        .dark-user-pin {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            background: #059669;
+            color: #FFFFFF;
+            padding: 6px 14px;
+            border-radius: 9999px;
+            font-size: 12px;
             font-weight: 700;
-            color: var(--primary);
-            font-size: 14px;
-            margin-top: auto;
+            box-shadow: 0 0 0 14px rgba(5, 150, 105, 0.2);
+            text-decoration: none;
         }
 
-        /* Direct Connect Highlights */
-        .features-banner {
-            background: var(--white);
-            border-top: 1px solid var(--border-color);
-            border-bottom: 1px solid var(--border-color);
-            padding: 50px 8%;
-            margin-top: 40px;
-        }
-
-        .features-grid {
+        .steps-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 30px;
-            max-width: 1100px;
-            margin: 0 auto;
-            text-align: center;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
         }
 
-        .feature-item h4 {
-            font-size: 17px;
-            color: var(--primary-dark);
-            margin: 10px 0 6px;
+        .step-card {
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
         }
 
-        .feature-item p {
-            color: var(--text-muted);
+        .step-num {
+            display: inline-flex;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--forest-soft);
+            color: var(--terracotta);
+            font-weight: 800;
             font-size: 14px;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
         }
 
-        footer {
-            padding: 35px 8%;
-            text-align: center;
-            background: var(--primary-dark);
-            color: white;
+        .step-card h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .step-card p {
             font-size: 14px;
+            color: var(--ink-muted);
         }
 
-        footer p {
-            opacity: 0.85;
+        @media (max-width: 960px) {
+            .hero-split, .dark-map-grid, .steps-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
-        @media (max-width: 768px) {
-            header {
-                padding: 16px 5%;
-            }
-            .hero {
-                padding: 50px 5%;
-            }
-            .hero h1 {
-                font-size: 32px;
-            }
-            .hero-actions {
-                flex-direction: column;
-            }
-            .button {
-                width: 100%;
-                justify-content: center;
+        @media (max-width: 640px) {
+            .search-inputs-row, .uc-mini-grid {
+                grid-template-columns: 1fr;
             }
         }
     </style>
@@ -293,105 +372,331 @@
 
 <body>
 
-<header>
-    <a href="/" class="logo">EasySeva</a>
-
-    <nav>
-        <a href="/">Home</a>
-        <a href="/services">Services</a>
-        <a href="/providers">Find Providers</a>
-
-        <span th:if="${currentUser == null}" style="display: flex; gap: 10px; align-items: center;">
-            <a href="/login" onclick="event.preventDefault(); openAuthModal('/providers', null, 'login')">Login</a>
-            <a href="/register" class="btn-nav-primary" onclick="event.preventDefault(); openAuthModal('/providers', null, 'register')">Register</a>
-        </span>
-
-        <span th:if="${currentUser != null and currentUser.isProvider()}" style="display: flex; gap: 10px; align-items: center;">
-            <a href="/provider/dashboard" class="btn-nav-primary">Provider Dashboard</a>
-            <a href="/logout">Logout</a>
-        </span>
-
-        <span th:if="${currentUser != null and currentUser.isCustomer()}" style="display: flex; gap: 10px; align-items: center;">
-            <a href="/customer/dashboard" class="btn-nav-primary">My Dashboard</a>
-            <a href="/logout">Logout</a>
-        </span>
-    </nav>
-</header>
+<div th:replace="~{fragments/navbar :: navbar('home')}"></div>
 
 <main>
-    <section class="hero">
-        <span class="hero-badge">⚡ Instant Local Connection</span>
-        <h1>Local Services, Made Simple.</h1>
-
-        <p>
-            Discover verified nearby service providers matching your exact GPS location.
-            Directly connect via Phone Call, WhatsApp, Website, or Google Maps navigation.
-        </p>
-
-        <div class="hero-actions">
-            <a class="button btn-primary protected-link" href="/providers">
-                📍 Find Nearby Providers Around Me
-            </a>
-            <a class="button btn-secondary" href="/services">
-                Explore All Categories
-            </a>
-        </div>
-    </section>
-
-    <!-- Highlights Banner -->
-    <section class="features-banner">
-        <div class="features-grid">
-            <div class="feature-item">
-                <div style="font-size: 32px;">🎯</div>
-                <h4>Real GPS Distance Matching</h4>
-                <p>Calculates precise geographical distance using the Haversine formula from database coordinates.</p>
-            </div>
-            <div class="feature-item">
-                <div style="font-size: 32px;">📞</div>
-                <h4>Direct Phone & WhatsApp</h4>
-                <p>No middlemen or delays. Call or message the provider directly with 1 tap.</p>
-            </div>
-            <div class="feature-item">
-                <div style="font-size: 32px;">🌐</div>
-                <h4>Official Websites & Apps</h4>
-                <p>Access external booking pages, official websites, or official mobile apps instantly.</p>
-            </div>
-            <div class="feature-item">
-                <div style="font-size: 32px;">🗺️</div>
-                <h4>Google Maps Directions</h4>
-                <p>Turn-by-turn driving, cycling, and walking directions directly to the provider's location.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Essential Services Grid -->
-    <section class="services">
-        <div class="section-header">
-            <h2>Explore Essential Services</h2>
-            <p>Browse verified providers across all core service categories.</p>
-        </div>
-
-        <div class="service-grid">
-            <a th:each="category : ${categories}"
-               th:href="@{/providers(category=${category.id})}"
-               th:data-category-name="${category.name}"
-               class="service-card protected-link">
+    <!-- Hero + Uber-Style Location Search -->
+    <section class="hero-band">
+        <div class="container">
+            <div class="hero-split">
                 <div>
-                    <div class="icon" th:text="${category.icon}">🏥</div>
-                    <h3 th:text="${category.name}">Healthcare</h3>
-                    <p th:text="${category.description}">Find hospitals, clinics and nearby health services.</p>
+                    <span class="eyebrow">Real-Time Local Service Discovery</span>
+                    <h1 class="hero-title">What service do you <span>need today?</span></h1>
+                    <p class="hero-sub">
+                        Find verified nearby electricians, plumbers, clinics, cleaners, and local specialists across India — compare distances and connect directly.
+                    </p>
+
+                    <form id="homeSearchForm" action="/providers" method="get" class="uber-search-box">
+                        <input type="hidden" name="latitude" id="homeLatInput">
+                        <input type="hidden" name="longitude" id="homeLngInput">
+                        <input type="hidden" name="accuracy" id="homeAccuracyInput">
+                        <input type="hidden" name="locationTimestamp" id="homeTimestampInput">
+                        <input type="hidden" name="radius" value="10">
+
+                        <div class="search-inputs-row">
+                            <div class="uber-input-group">
+                                <span class="uber-input-icon" aria-hidden="true">
+                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="11" cy="11" r="8"></circle>
+                                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                    </svg>
+                                </span>
+                                <label for="homeServiceQuery" class="sr-only">Service search</label>
+                                <input type="text" id="homeServiceQuery" name="q" class="uber-input" placeholder="Search service (e.g. electrician, clinic)">
+                            </div>
+
+                            <div class="uber-input-group geocode-wrap">
+                                <span class="uber-input-icon" style="color: var(--terracotta);" aria-hidden="true">
+                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                        <circle cx="12" cy="10" r="3"></circle>
+                                    </svg>
+                                </span>
+                                <label for="homeLocationInput" class="sr-only">City or locality</label>
+                                <input type="text" id="homeLocationInput" name="location" class="uber-input" autocomplete="off" placeholder="City or locality in India">
+                                <div id="homeGeocodeDropdown" class="geocode-dropdown"></div>
+                            </div>
+                        </div>
+
+                        <div class="search-bottom-row">
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                                <button type="button" id="homeGpsBtn" class="btn btn-cream btn-sm" onclick="detectHomeGps()">
+                                    🎯 Use current location
+                                </button>
+                                <button type="button" id="homeRetryGpsBtn" class="btn btn-terracotta btn-sm" style="display:none;" onclick="detectHomeGps()">
+                                    ↻ Retry
+                                </button>
+                                <select name="category" id="homeCategorySelect" class="btn btn-cream btn-sm" aria-label="Category" style="padding: 8px 12px;">
+                                    <option value="all">All Categories</option>
+                                    <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}">Category</option>
+                                </select>
+                                <button type="button" class="btn btn-ghost btn-sm" onclick="clearHomeLocation()" id="homeClearLocBtn" style="display:none;">✕ Clear</button>
+                            </div>
+
+                            <button type="submit" class="btn btn-forest">
+                                Find Providers →
+                            </button>
+                        </div>
+
+                        <div id="homeGpsStatus" class="gps-status-line">
+                            <span>Detect GPS or type any Indian city/locality for distance-sorted results.</span>
+                        </div>
+                    </form>
                 </div>
-                <div class="service-link">Find Providers →</div>
-            </a>
+
+                <!-- Urban Company-Style 2x2 Quick Category Showcase -->
+                <div class="uc-showcase-panel">
+                    <div class="uc-showcase-header">
+                        <span>POPULAR SERVICES</span>
+                        <a href="/services" style="color: var(--terracotta); text-decoration: none;">View all →</a>
+                    </div>
+                    <div class="uc-mini-grid">
+                        <a th:each="cat, iter : ${categories}"
+                           th:if="${iter.index < 4}"
+                           th:href="@{/providers(category=${cat.id})}"
+                           th:data-category-name="${cat.name}"
+                           class="uc-mini-tile protected-link">
+                            <span class="uc-mini-icon" th:text="${cat.icon}">⚡</span>
+                            <span class="uc-mini-title" th:text="${cat.name}">Electrician</span>
+                            <span style="font-size: 12px; color: var(--ink-subtle);">Explore nearby →</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Service Categories Grid -->
+    <section class="page-section">
+        <div class="container">
+            <div class="section-head">
+                <div>
+                    <span class="eyebrow">Service Categories</span>
+                    <h2>Browse by what you need</h2>
+                </div>
+                <a href="/services" class="btn btn-outline-forest btn-sm">All Categories →</a>
+            </div>
+
+            <div class="uc-cat-grid">
+                <a th:each="category : ${categories}"
+                   th:href="@{/providers(category=${category.id})}"
+                   th:data-category-name="${category.name}"
+                   class="uc-cat-card protected-link">
+                    <div>
+                        <div class="uc-cat-top">
+                            <span class="uc-cat-icon" th:text="${category.icon}">🏥</span>
+                            <span class="badge badge-category">Live Discovery</span>
+                        </div>
+                        <h3 th:text="${category.name}">Healthcare</h3>
+                        <p th:text="${category.description}">Category description</p>
+                    </div>
+                    <span class="uc-cat-link">Find nearby providers →</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dark Uber-Inspired Map & Multi-Source Section -->
+    <section class="dark-map-band">
+        <div class="container">
+            <div class="dark-map-grid">
+                <div>
+                    <span class="eyebrow" style="color: #34D399;">Hybrid Discovery</span>
+                    <h2>Live providers around your exact location</h2>
+                    <p>
+                        EasySeva combines verified EasySeva-registered professionals with real-time external business listings, sorted nearest first using Haversine distance.
+                    </p>
+                    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                        <a href="/providers" id="homeOpenMapBtn" class="btn btn-terracotta protected-link">
+                            Open Interactive Map →
+                        </a>
+                        <a href="/register/provider" class="btn btn-outline-forest" style="background: transparent; color: #FFFFFF; border-color: #475569;">
+                            Register Your Business
+                        </a>
+                    </div>
+                </div>
+
+                <div class="dark-map-preview">
+                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: #CBD5E1;">
+                        <span id="mapLocationLabelText">📍 Ready to detect your location</span>
+                        <span>1 – 20 km radius</span>
+                    </div>
+
+                    <div class="dark-map-canvas">
+                        <div class="dark-user-pin" id="homePreviewUserPin">📍 Your Location</div>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 12.5px; color: #94A3B8;">
+                        <span>EasySeva Verified · Google Places · Geoapify · OpenStreetMap</span>
+                        <button type="button" class="btn btn-terracotta btn-sm" onclick="detectHomeGps()">Locate Me</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3-Step Flow -->
+    <section class="page-section">
+        <div class="container">
+            <div class="section-head">
+                <div>
+                    <span class="eyebrow">Simple &amp; Direct</span>
+                    <h2>How EasySeva works</h2>
+                </div>
+            </div>
+
+            <div class="steps-grid">
+                <div class="step-card">
+                    <span class="step-num">1</span>
+                    <h3>Set your location</h3>
+                    <p>Use high-accuracy browser GPS or search any Indian city or locality.</p>
+                </div>
+                <div class="step-card">
+                    <span class="step-num">2</span>
+                    <h3>Compare nearby pros</h3>
+                    <p>Switch between List and Map views with distance, ratings, and source badges.</p>
+                </div>
+                <div class="step-card">
+                    <span class="step-num">3</span>
+                    <h3>Connect directly</h3>
+                    <p>Call, message on WhatsApp, visit official websites, or open Google Maps directions.</p>
+                </div>
+            </div>
         </div>
     </section>
 </main>
 
-<footer>
-    <p>EasySeva — Connecting people with essential local services across India.</p>
-</footer>
-
+<div th:replace="~{fragments/navbar :: footer}"></div>
 <div th:replace="~{fragments/auth-modal :: authModal}"></div>
+
+<script src="/js/location.js?v=2"></script>
+<script th:inline="javascript">
+    function buildHomeTargetUrl() {
+        const q = document.getElementById('homeServiceQuery').value.trim();
+        const cat = document.getElementById('homeCategorySelect').value;
+        const loc = document.getElementById('homeLocationInput').value.trim();
+        const lat = document.getElementById('homeLatInput').value;
+        const lng = document.getElementById('homeLngInput').value;
+        const acc = document.getElementById('homeAccuracyInput').value;
+        const ts = document.getElementById('homeTimestampInput').value;
+
+        const params = new URLSearchParams();
+        if (cat && cat !== 'all') params.set('category', cat);
+        if (q) params.set('q', q);
+        if (loc) params.set('location', loc);
+        if (lat && lng) {
+            params.set('latitude', lat);
+            params.set('longitude', lng);
+            params.set('radius', '10');
+            if (acc) params.set('accuracy', acc);
+            if (ts) params.set('locationTimestamp', ts);
+        }
+        const qs = params.toString();
+        return '/providers' + (qs ? '?' + qs : '');
+    }
+
+    document.getElementById('homeSearchForm').addEventListener('submit', function(e) {
+        if (typeof isUserAuthenticated !== 'undefined' && !isUserAuthenticated) {
+            e.preventDefault();
+            openAuthModal(buildHomeTargetUrl(), null, 'login');
+        }
+    });
+
+    function updateMapPreviewState(labelText, lat, lng, accuracy, ts) {
+        const label = document.getElementById('mapLocationLabelText');
+        const status = document.getElementById('homeGpsStatus');
+        const pin = document.getElementById('homePreviewUserPin');
+        const openMapBtn = document.getElementById('homeOpenMapBtn');
+        const clearBtn = document.getElementById('homeClearLocBtn');
+
+        if (lat && lng) {
+            label.textContent = '📍 ' + labelText + ' (' + Number(lat).toFixed(4) + ', ' + Number(lng).toFixed(4) + ')';
+            status.className = 'gps-status-line located';
+            let meta = '';
+            if (accuracy) meta += ' · ±' + accuracy + 'm';
+            const timeStr = EasySevaLocation.formatTimestamp(ts);
+            if (timeStr) meta += ' · ' + timeStr;
+            status.innerHTML = '<span>✓ Active: ' + labelText + meta + '</span>';
+            pin.textContent = '📍 ' + labelText;
+            if (clearBtn) clearBtn.style.display = 'inline-flex';
+            if (openMapBtn) openMapBtn.setAttribute('href', buildHomeTargetUrl());
+        } else {
+            label.textContent = '📍 Ready to detect your location';
+            status.className = 'gps-status-line';
+            status.innerHTML = '<span>Detect GPS or type any Indian city/locality for distance-sorted results.</span>';
+            pin.textContent = '📍 Your Location';
+            if (clearBtn) clearBtn.style.display = 'none';
+            if (openMapBtn) openMapBtn.setAttribute('href', '/providers');
+        }
+    }
+
+    function detectHomeGps() {
+        const btn = document.getElementById('homeGpsBtn');
+        const retryBtn = document.getElementById('homeRetryGpsBtn');
+        const status = document.getElementById('homeGpsStatus');
+        const originalHtml = btn.innerHTML;
+
+        EasySevaLocation.detectCurrentLocation({
+            onStart: function () {
+                btn.disabled = true;
+                retryBtn.style.display = 'none';
+                btn.innerHTML = '<span class="spinner spinner-dark"></span> Locating...';
+                status.className = 'gps-status-line';
+                status.innerHTML = '<span class="spinner spinner-dark"></span> Capturing high-accuracy GPS coordinates...';
+            },
+            onSuccess: function (pos) {
+                document.getElementById('homeLatInput').value = pos.latitude;
+                document.getElementById('homeLngInput').value = pos.longitude;
+                document.getElementById('homeAccuracyInput').value = pos.accuracy || '';
+                document.getElementById('homeTimestampInput').value = pos.timestamp || '';
+                document.getElementById('homeLocationInput').value = 'Current GPS Location';
+                updateMapPreviewState('Current GPS', pos.latitude, pos.longitude, pos.accuracy, pos.timestamp);
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+                retryBtn.style.display = 'inline-flex';
+            },
+            onError: function (err) {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+                retryBtn.style.display = 'inline-flex';
+                status.className = 'gps-status-line';
+                status.innerHTML = '<span style="color: #B91C1C;">⚠️ ' + err.message + '</span>';
+            }
+        });
+    }
+
+    function clearHomeLocation() {
+        document.getElementById('homeLatInput').value = '';
+        document.getElementById('homeLngInput').value = '';
+        document.getElementById('homeAccuracyInput').value = '';
+        document.getElementById('homeTimestampInput').value = '';
+        document.getElementById('homeLocationInput').value = '';
+        document.getElementById('homeRetryGpsBtn').style.display = 'none';
+        updateMapPreviewState('', null, null, null, null);
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const locInput = document.getElementById('homeLocationInput');
+        const dropdown = document.getElementById('homeGeocodeDropdown');
+
+        locInput.addEventListener('input', function () {
+            document.getElementById('homeLatInput').value = '';
+            document.getElementById('homeLngInput').value = '';
+            document.getElementById('homeAccuracyInput').value = '';
+            document.getElementById('homeTimestampInput').value = '';
+        });
+
+        EasySevaLocation.bindAutocomplete(locInput, dropdown, function (item) {
+            locInput.value = item.displayName;
+            document.getElementById('homeLatInput').value = Number(item.latitude).toFixed(6);
+            document.getElementById('homeLngInput').value = Number(item.longitude).toFixed(6);
+            document.getElementById('homeAccuracyInput').value = '';
+            document.getElementById('homeTimestampInput').value = Date.now();
+            const shortLabel = item.city || item.locality || item.displayName.split(',')[0];
+            updateMapPreviewState(shortLabel, item.latitude, item.longitude, null, Date.now());
+        });
+    });
+</script>
 
 </body>
 </html>

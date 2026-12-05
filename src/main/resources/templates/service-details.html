@@ -3,111 +3,157 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Service Details - EasySeva</title>
-
+    <title th:text="${service.name + ' - EasySeva'}">Service Details - EasySeva</title>
+    <link rel="stylesheet" href="/css/easyseva.css?v=2">
     <style>
-        :root {
-            --primary: #18794e;
-            --primary-hover: #13603e;
-            --primary-light: #e7f5eb;
-            --primary-dark: #173d2c;
-            --text-dark: #20302a;
-            --text-muted: #596a61;
-            --border-color: #e5ece6;
-            --bg-light: #f7faf7;
-            --white: #ffffff;
+        .detail-wrap {
+            max-width: 880px;
+            margin: 48px auto;
+            padding: 0 24px;
         }
 
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg-light);
-            margin: 0;
-            padding: 30px 20px;
-            color: var(--text-dark);
+        .detail-editorial-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 26px;
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            display: grid;
+            grid-template-columns: 0.95fr 1.05fr;
         }
 
-        .details-card {
-            max-width: 600px;
-            margin: 40px auto;
-            background: white;
-            padding: 36px 30px;
+        .detail-visual {
+            background: var(--cream-surface);
+            padding: 28px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border-right: 1px solid var(--border);
+        }
+
+        .detail-visual img {
+            width: 100%;
             border-radius: 16px;
-            text-align: center;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
-            border: 1px solid var(--border-color);
-        }
-
-        .icon {
-            font-size: 56px;
-            margin-bottom: 12px;
-        }
-
-        h1 {
-            color: var(--primary-dark);
-            font-size: 28px;
-            margin-bottom: 12px;
-        }
-
-        p {
-            color: var(--text-muted);
-            font-size: 16px;
-            line-height: 1.6;
-            margin-bottom: 24px;
-        }
-
-        .action-button {
             display: block;
-            background: var(--primary);
-            color: white;
-            padding: 14px 24px;
-            border-radius: 8px;
-            text-decoration: none;
+        }
+
+        .detail-content {
+            padding: 36px 34px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .detail-icon-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--forest-soft);
+            color: var(--forest);
+            padding: 6px 14px;
+            border-radius: var(--radius-pill);
+            font-size: 13px;
             font-weight: 700;
-            font-size: 16px;
-            transition: background 0.2s;
+            align-self: flex-start;
             margin-bottom: 16px;
         }
 
-        .action-button:hover {
-            background: var(--primary-hover);
+        .detail-content h1 {
+            font-size: 34px;
+            line-height: 1.15;
+            margin-bottom: 12px;
         }
 
-        .back-link {
-            display: inline-block;
-            color: var(--primary);
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 14px;
+        .detail-content p {
+            color: var(--ink-muted);
+            font-size: 15px;
+            margin-bottom: 24px;
         }
 
-        .back-link:hover {
-            text-decoration: underline;
+        .detail-highlights {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 28px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border);
+        }
+
+        .detail-highlights li {
+            font-size: 13.5px;
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .detail-highlights li span {
+            color: var(--terracotta);
+            font-weight: 800;
+        }
+
+        @media (max-width: 760px) {
+            .detail-editorial-card {
+                grid-template-columns: 1fr;
+            }
+            .detail-visual {
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
         }
     </style>
 </head>
 
 <body>
 
-<div class="details-card">
-    <div class="icon" th:text="${service.icon}">🏥</div>
+<div th:replace="~{fragments/navbar :: navbar('services')}"></div>
 
-    <h1 th:text="${service.name}">Healthcare</h1>
+<main>
+    <div class="detail-wrap">
+        <a href="/services" class="btn btn-ghost btn-sm" style="margin-bottom: 18px;">← Back to All Categories</a>
 
-    <p th:text="${service.description}">
-        Service description detailing available support and facilities.
-    </p>
+        <div class="detail-editorial-card">
+            <div class="detail-visual">
+                <img th:src="@{'/images/cat-' + ${service.id} + '.svg'}"
+                     onerror="this.onerror=null;this.src='/images/cat-default.svg';"
+                     th:alt="${service.name}">
+                <div style="margin-top: 16px; font-size: 12.5px; color: var(--ink-muted);">
+                    <strong style="color: var(--forest);">EasySeva Verified Directory</strong> · Direct Phone, WhatsApp, and Google Maps Directions.
+                </div>
+            </div>
 
-    <a th:href="@{/providers(category=${service.id})}"
-       th:data-category-name="${service.name}"
-       class="action-button protected-link">
-        📍 Find Nearby <span th:text="${service.name}"></span> Providers
-    </a>
+            <div class="detail-content">
+                <div>
+                    <span class="detail-icon-pill">
+                        <span th:text="${service.icon}">🏥</span>
+                        <span>Service Category</span>
+                    </span>
 
-    <a href="/services" class="back-link">
-        ← Back to All Services
-    </a>
-</div>
+                    <h1 th:text="${service.name}">Healthcare</h1>
+                    <p th:text="${service.description}">Service description detailing available support and facilities.</p>
 
+                    <ul class="detail-highlights">
+                        <li><span>✓</span> Distance-sorted results using Haversine GPS matching</li>
+                        <li><span>✓</span> Direct call and WhatsApp links with zero platform fees</li>
+                        <li><span>✓</span> Verified provider address and external website links</li>
+                    </ul>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <a th:href="@{/providers(category=${service.id})}"
+                       th:data-category-name="${service.name}"
+                       class="btn btn-forest btn-lg protected-link">
+                        Find Nearby <span th:text="${service.name}"></span> Providers →
+                    </a>
+                    <a href="/services" class="btn btn-cream">Explore Other Categories</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/navbar :: footer}"></div>
 <div th:replace="~{fragments/auth-modal :: authModal}"></div>
 
 </body>

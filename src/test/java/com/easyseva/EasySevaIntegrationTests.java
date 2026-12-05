@@ -1,9 +1,14 @@
 package com.easyseva;
 
 import com.easyseva.dto.CustomerRegisterRequest;
+import com.easyseva.dto.PlaceSearchResult;
 import com.easyseva.dto.ProviderRegisterRequest;
 import com.easyseva.model.ServiceProvider;
 import com.easyseva.model.User;
+import com.easyseva.service.CombinedDiscoveryService;
+import com.easyseva.service.GeoapifyPlacesService;
+import com.easyseva.service.GooglePlacesService;
+import com.easyseva.service.OpenStreetMapService;
 import com.easyseva.service.ServiceProviderService;
 import com.easyseva.service.UserService;
 import org.junit.jupiter.api.DisplayName;
@@ -100,21 +105,43 @@ class EasySevaIntegrationTests {
     @Test
     @DisplayName("Should calculate Haversine distance and sort nearby providers ascending")
     void testLocationBasedProviderMatching() {
-        // Navrangpura center coordinates
-        double userLat = 23.0350;
-        double userLng = 72.5500;
+        // Register two temporary providers in test transaction (no reliance on dummy DB seeds)
+        ProviderRegisterRequest req1 = new ProviderRegisterRequest();
+        req1.setName("Near Test Clinic");
+        req1.setEmail("near.clinic.test@easyseva.in");
+        req1.setPhone("+91 80 1111 2222");
+        req1.setCategory("healthcare");
+        req1.setAddress("MG Road, Bengaluru");
+        req1.setLatitude(12.9750);
+        req1.setLongitude(77.6000);
+        req1.setPassword("TestPass123");
+        req1.setConfirmPassword("TestPass123");
+        userService.registerProvider(req1);
 
-        List<ServiceProvider> nearby = providerService.findNearbyProviders("all", userLat, userLng, 10.0);
+        ProviderRegisterRequest req2 = new ProviderRegisterRequest();
+        req2.setName("Farther Test Clinic");
+        req2.setEmail("far.clinic.test@easyseva.in");
+        req2.setPhone("+91 80 3333 4444");
+        req2.setCategory("healthcare");
+        req2.setAddress("Indiranagar, Bengaluru");
+        req2.setLatitude(12.9820);
+        req2.setLongitude(77.6400);
+        req2.setPassword("TestPass123");
+        req2.setConfirmPassword("TestPass123");
+        userService.registerProvider(req2);
+
+        double userLat = 12.9716;
+        double userLng = 77.5946;
+
+        List<ServiceProvider> nearby = providerService.findNearbyProviders("healthcare", userLat, userLng, 10.0);
 
         assertFalse(nearby.isEmpty(), "Should find nearby providers within 10km");
 
-        // Verify distance is calculated and attached
         for (ServiceProvider p : nearby) {
             assertNotNull(p.getDistanceKm(), "Provider distance must be calculated and attached");
             assertTrue(p.getDistanceKm() <= 10.0, "Distance must be within 10 km radius");
         }
 
-        // Verify sorted nearest to farthest
         for (int i = 0; i < nearby.size() - 1; i++) {
             assertTrue(nearby.get(i).getDistanceKm() <= nearby.get(i + 1).getDistanceKm(),
                     "Providers must be ordered by distance ascending");
@@ -187,5 +214,114 @@ class EasySevaIntegrationTests {
         var loginResponse = controller.login(login, loginBinding, "/providers?category=electrician", session);
         assertEquals(200, loginResponse.getStatusCode().value());
         assertEquals("/providers?category=electrician", loginResponse.getBody().get("redirect"));
+    }
+
+    @Test
+    @DisplayName("Should reject placeholder example.com URLs and preserve missing fields as null")
+    void testPlaceSearchResultDataQuality() {
+        PlaceSearchResult placeholder = new PlaceSearchResult();
+        placeholder.setWebsite("https://cleanpro-service.example.com");
+        assertNull(placeholder.getSafeWebsite(), "Placeholder .example.com URL must be filtered out");
+
+        placeholder.setWebsite("javascript:alert(1)");
+        assertNull(placeholder.getSafeWebsite(), "Non-HTTP schemes must be rejected");
+
+        placeholder.setWebsite("https://www.apolloclinic.com");
+        assertEquals("https://www.apolloclinic.com", placeholder.getSafeWebsite());
+        assertNull(placeholder.getPhone(), "Missing phone must remain null and not fabricated");
+        assertNull(placeholder.getRating(), "Missing rating must remain null and not fabricated");
+    }
+
+    @Test
+    @DisplayName("Should combine, deduplicate, sort nearest first, and gracefully survive failing external APIs")
+    void testCombinedDiscoveryDeduplicationAndResilience() {
+        // Seed a registered EasySeva provider in Bengaluru inside this transaction
+        ProviderRegisterRequest regReq = new ProviderRegisterRequest();
+        regReq.setName("EasySeva Indiranagar Clinic");
+        regReq.setEmail("indiranagar.clinic@easyseva.in");
+        regReq.setPhone("+91 80 5555 6666");
+        regReq.setCategory("healthcare");
+        regReq.setAddress("100 Feet Rd, Indiranagar, Bengaluru");
+        regReq.setLatitude(12.9784);
+        regReq.setLongitude(77.6408);
+        regReq.setPassword("TestPass123");
+        regReq.setConfirmPassword("TestPass123");
+        userService.registerProvider(regReq);
+
+        GooglePlacesService stubGoogle = new GooglePlacesService(org.springframework.web.client.RestClient.create()) {
+            @Override
+            public List<PlaceSearchResult> searchPlaces(String category, String keyword, double lat, double lng, double radiusKm) {
+                // Duplicate of EasySeva DB provider (same area, matching name) -> should dedupe in favor of EasySeva
+                PlaceSearchResult dup = new PlaceSearchResult();
+                dup.setSourceId("gp_dup_1");
+                dup.setName("EasySeva Indiranagar Clinic");
+                dup.setCategory("healthcare");
+                dup.setLatitude(12.97845);
+                dup.setLongitude(77.64085);
+                dup.setSourceName(PlaceSearchResult.SOURCE_GOOGLE);
+                dup.setVerified(false);
+
+                // Distinct Google listing closer to reference point (12.9720, 77.5950)
+                PlaceSearchResult distinct = new PlaceSearchResult();
+                distinct.setSourceId("gp_blr_1");
+                distinct.setName("Bengaluru Care Clinic");
+                distinct.setCategory("healthcare");
+                distinct.setLatitude(12.9720);
+                distinct.setLongitude(77.5950);
+                distinct.setRating(4.6);
+                distinct.setSourceName(PlaceSearchResult.SOURCE_GOOGLE);
+                distinct.setVerified(false);
+                return List.of(dup, distinct);
+            }
+        };
+
+        GeoapifyPlacesService failingGeoapify = new GeoapifyPlacesService(org.springframework.web.client.RestClient.create()) {
+            @Override
+            public List<PlaceSearchResult> searchPlaces(String category, String keyword, double lat, double lng, double radiusKm) {
+                throw new RuntimeException("Simulated Geoapify timeout");
+            }
+        };
+
+        OpenStreetMapService stubOsm = new OpenStreetMapService(org.springframework.web.client.RestClient.create()) {
+            @Override
+            public List<PlaceSearchResult> searchPlaces(String category, String keyword, double lat, double lng, double radiusKm) {
+                // Duplicate of Bengaluru Care Clinic at ~20m distance with phone -> enriches phone without verifying
+                PlaceSearchResult osmDup = new PlaceSearchResult();
+                osmDup.setSourceId("osm_node_99");
+                osmDup.setName("Bengaluru Care Clinic");
+                osmDup.setCategory("healthcare");
+                osmDup.setLatitude(12.9721);
+                osmDup.setLongitude(77.5951);
+                osmDup.setPhone("+91 80 2222 3333");
+                osmDup.setSourceName(PlaceSearchResult.SOURCE_OPENSTREETMAP);
+                osmDup.setVerified(false);
+                return List.of(osmDup);
+            }
+        };
+
+        java.util.concurrent.ExecutorService executor = java.util.concurrent.Executors.newFixedThreadPool(3);
+        try {
+            CombinedDiscoveryService combined = new CombinedDiscoveryService(
+                    providerService, stubGoogle, failingGeoapify, stubOsm, executor);
+
+            List<PlaceSearchResult> blrResults = combined.discover("healthcare", null, 12.9716, 77.5946, 10.0, "all");
+            assertEquals(2, blrResults.size(), "Should contain deduplicated Bengaluru Care Clinic + EasySeva Indiranagar Clinic");
+
+            // Nearest should be Bengaluru Care Clinic (~0.06 km), then EasySeva Indiranagar Clinic (~5.0 km)
+            PlaceSearchResult nearest = blrResults.get(0);
+            assertEquals("Bengaluru Care Clinic", nearest.getName());
+            assertEquals(PlaceSearchResult.SOURCE_GOOGLE, nearest.getSourceName());
+            assertFalse(nearest.isVerified(), "External listings must never be marked verified");
+            assertEquals("+91 80 2222 3333", nearest.getPhone(), "Missing optional field should enrich from duplicate");
+            assertEquals(4.6, nearest.getRating());
+
+            PlaceSearchResult dbMerged = blrResults.get(1);
+            assertEquals("EasySeva Indiranagar Clinic", dbMerged.getName());
+            assertTrue(dbMerged.isEasySevaSource());
+            assertTrue(dbMerged.isVerified());
+            assertTrue(nearest.getDistanceKm() <= dbMerged.getDistanceKm());
+        } finally {
+            executor.shutdownNow();
+        }
     }
 }

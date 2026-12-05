@@ -1,238 +1,232 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EasySeva | Customer Dashboard</title>
-
+    <title>EasySeva | Customer Hub</title>
+    <link rel="stylesheet" href="/css/easyseva.css?v=2">
     <style>
-        :root {
-            --primary: #18794e;
-            --primary-hover: #13603e;
-            --primary-light: #e7f5eb;
-            --primary-dark: #173d2c;
-            --text-dark: #20302a;
-            --text-muted: #596a61;
-            --border-color: #e5ece6;
-            --bg-light: #f7faf7;
-            --white: #ffffff;
+        .hub-container {
+            max-width: 1040px;
+
+
+            margin: 36px auto;
+            padding: 0 24px;
         }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background: var(--bg-light);
-            color: var(--text-dark);
-            line-height: 1.6;
-        }
-
-        header {
-            display: flex;
-            justify-content: space-between;
+        .welcome-banner {
+            background: var(--forest);
+            color: var(--cream-bg);
+            padding: 38px 36px;
+            border-radius: 26px;
+            margin-bottom: 34px;
+            box-shadow: var(--shadow-lg);
+            display: grid;
+            grid-template-columns: 1.3fr 0.7fr;
+            gap: 24px;
             align-items: center;
-            padding: 16px 8%;
-            background: white;
-            border-bottom: 1px solid var(--border-color);
         }
 
-        .logo {
-            color: var(--primary);
-            font-size: 24px;
-            font-weight: 800;
-            text-decoration: none;
-        }
-
-        nav {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
-
-        nav a {
-            color: var(--text-dark);
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 500;
-        }
-
-        .btn-logout {
-            color: #dc2626 !important;
-            font-weight: 600;
-        }
-
-        main {
-            max-width: 960px;
-            margin: 35px auto;
-            padding: 0 20px;
-        }
-
-        .welcome-card {
-            background: linear-gradient(135deg, #18794e 0%, #173d2c 100%);
-            color: white;
-            padding: 35px 30px;
-            border-radius: 16px;
-            margin-bottom: 30px;
-            box-shadow: 0 6px 20px rgba(24, 121, 78, 0.2);
-        }
-
-        .welcome-card h1 {
-            font-size: 28px;
+        .welcome-banner h1 {
+            color: var(--cream-bg);
+            font-size: clamp(28px, 3.6vw, 38px);
             margin-bottom: 10px;
         }
 
-        .welcome-card p {
-            opacity: 0.9;
-            font-size: 16px;
-            max-width: 600px;
+        .welcome-banner p {
+            color: rgba(250, 247, 242, 0.85);
+            font-size: 15px;
             margin-bottom: 24px;
         }
 
-        .btn-gps-hero {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: white;
-            color: var(--primary);
-            padding: 13px 24px;
-            border-radius: 8px;
-            font-size: 15px;
-            font-weight: 700;
-            text-decoration: none;
-            cursor: pointer;
-            border: none;
-            transition: all 0.2s;
-        }
-
-        .btn-gps-hero:hover {
-            background: #f1f5f9;
-            transform: translateY(-2px);
-        }
-
-        .section-title {
-            font-size: 20px;
-            color: var(--primary-dark);
-            margin-bottom: 18px;
-            font-weight: 700;
-        }
-
-        .categories-grid {
+        .hub-cat-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 16px;
-            margin-bottom: 35px;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 18px;
+            margin-bottom: 34px;
         }
 
-        .category-item {
-            background: white;
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 20px;
-            text-align: center;
+        .hub-cat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
             text-decoration: none;
             color: inherit;
-            transition: all 0.2s;
+            transition: transform 0.25s var(--ease-out), box-shadow 0.25s, border-color 0.2s;
+            display: flex;
+            flex-direction: column;
         }
 
-        .category-item:hover {
-            border-color: var(--primary);
+        .hub-cat-card:hover {
+            border-color: var(--forest);
             transform: translateY(-3px);
-            box-shadow: 0 6px 16px rgba(0,0,0,0.05);
+            box-shadow: var(--shadow-md);
         }
 
-        .category-item .icon {
-            font-size: 36px;
-            margin-bottom: 8px;
+        .hub-cat-img {
+            height: 115px;
+            background: var(--cream-surface);
+            position: relative;
         }
 
-        .category-item h3 {
-            font-size: 16px;
-            color: var(--primary-dark);
+        .hub-cat-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
 
-        .info-card {
-            background: white;
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 24px;
+        .hub-cat-icon {
+            position: absolute;
+            bottom: 10px;
+            left: 12px;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            box-shadow: var(--shadow-sm);
         }
 
-        .info-card h4 {
-            color: var(--primary);
-            margin-bottom: 8px;
+        .hub-cat-body {
+            padding: 16px 18px;
         }
 
-        .info-card p {
-            color: var(--text-muted);
+        .hub-cat-body h3 {
+            font-size: 18px;
+            margin-bottom: 4px;
+        }
+
+        .info-callout {
+            background: var(--cream-surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 24px 28px;
+        }
+
+        .info-callout h4 {
+            font-family: var(--font-display);
+            font-size: 20px;
+            color: var(--forest);
+            margin-bottom: 6px;
+        }
+
+        .info-callout p {
+            color: var(--ink-muted);
             font-size: 14px;
+        }
+
+        @media (max-width: 760px) {
+            .welcome-banner {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
 
 <body>
 
-<header>
-    <a href="/" class="logo">EasySeva</a>
-    <nav>
-        <a href="/">Home</a>
-        <a href="/providers">All Providers</a>
-        <span style="color: var(--text-muted); font-size: 13px;" th:text="${currentUser.name}">Customer Name</span>
-        <a href="/logout" class="btn-logout">Logout</a>
-    </nav>
-</header>
+    <div th:replace="~{fragments/navbar :: navbar('home')}"></div>
 
-<main>
+    <main>
+        <div class="hub-container">
+            <div class="welcome-banner">
+                <div>
+                    <span class="eyebrow" style="color: #E0A890;">Customer Hub</span>
+                    <h1>Hello, <span th:text="${currentUser.name}">Friend</span></h1>
+                    <p>Discover verified clinics, plumbers, electricians, and civic centres near your current GPS
+                        coordinates.</p>
 
-    <div class="welcome-card">
-        <h1>Hello, <span th:text="${currentUser.name}">Friend</span>! 👋</h1>
-        <p>Discover nearby verified clinics, plumbers, electricians, schools and emergency services with real GPS distance matching.</p>
+                    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                        <button type="button" id="hubGpsBtn" class="btn btn-terracotta btn-lg"
+                            onclick="findNearbyNow()">
+                            📍 Find Nearby Services Around Me
+                        </button>
+                        <button type="button" id="hubRetryBtn" class="btn btn-cream" style="display:none;"
+                            onclick="findNearbyNow()">
+                            ↻ Retry Location
+                        </button>
+                        <a href="/providers" class="btn btn-cream">Open Map &amp; List</a>
+                    </div>
+                    <p id="hubGpsStatus" style="margin-top: 10px; margin-bottom: 0; font-size: 13px; color: #F8ECE6;">
+                    </p>
+                </div>
 
-        <button type="button" class="btn-gps-hero" onclick="findNearbyNow()">
-            📍 Find Nearby Services Around Me
-        </button>
-    </div>
+                <div
+                    style="background: rgba(250, 247, 242, 0.1); border: 1px solid rgba(250, 247, 242, 0.18); border-radius: 18px; padding: 18px;">
+                    <div
+                        style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #E0A890; font-weight: 700; margin-bottom: 6px;">
+                        Direct Connect</div>
+                    <p style="margin: 0; font-size: 13.5px;">One-tap calling, WhatsApp chats, official websites, and
+                        Google Maps directions.</p>
+                </div>
+            </div>
 
-    <div class="section-title">Browse Services by Category</div>
+            <h2 style="font-size: 26px; margin-bottom: 18px;">Browse Services by Category</h2>
 
-    <div class="categories-grid">
-        <a th:each="cat : ${categories}"
-           th:href="@{/providers(category=${cat.id})}"
-           class="category-item">
-            <div class="icon" th:text="${cat.icon}">🏥</div>
-            <h3 th:text="${cat.name}">Healthcare</h3>
-        </a>
-    </div>
+            <div class="hub-cat-grid">
+                <a th:each="cat : ${categories}" th:href="@{/providers(category=${cat.id})}" class="hub-cat-card">
+                    <div class="hub-cat-img">
+                        <img th:src="@{'/images/cat-' + ${cat.id} + '.svg'}"
+                            onerror="this.onerror=null;this.src='/images/cat-default.svg';" th:alt="${cat.name}">
+                        <span class="hub-cat-icon" th:text="${cat.icon}">🏥</span>
+                    </div>
+                    <div class="hub-cat-body">
+                        <h3 th:text="${cat.name}">Healthcare</h3>
+                        <span style="font-size: 12.5px; font-weight: 700; color: var(--forest);">Explore nearby →</span>
+                    </div>
+                </a>
+            </div>
 
-    <div class="info-card">
-        <h4>⚡ Direct Connect with Zero Intermediaries</h4>
-        <p>
-            EasySeva lets you directly call service providers on their phone, message them instantly on WhatsApp, open their official website or booking portal, and launch turn-by-turn driving directions on Google Maps.
-        </p>
-    </div>
+            <div class="info-callout">
+                <h4>⚡ Direct Connect with Zero Intermediaries</h4>
+                <p>
+                    EasySeva helps you discover nearby providers and connect directly over Phone, WhatsApp, Official
+                    Websites, External Portals, and Google Maps directions.
+                </p>
+            </div>
+        </div>
+    </main>
 
-</main>
+    <div th:replace="~{fragments/navbar :: footer}"></div>
 
-<script>
-    function findNearbyNow() {
-        if (!navigator.geolocation) {
-            window.location.href = "/providers";
-            return;
+    <script src="/js/location.js"></script>
+    <script>
+        function findNearbyNow() {
+            const btn = document.getElementById('hubGpsBtn');
+            const retryBtn = document.getElementById('hubRetryBtn');
+            const status = document.getElementById('hubGpsStatus');
+
+            EasySevaLocation.detectCurrentLocation({
+                onStart: function () {
+                    btn.disabled = true;
+                    retryBtn.style.display = 'none';
+                    status.textContent = 'Capturing high-accuracy GPS location...';
+                },
+                onSuccess: function (pos) {
+                    const params = new URLSearchParams({
+                        latitude: pos.latitude,
+                        longitude: pos.longitude,
+                        radius: '10',
+                        location: 'Current GPS Location'
+                    });
+                    if (pos.accuracy) params.set('accuracy', pos.accuracy);
+                    if (pos.timestamp) params.set('locationTimestamp', pos.timestamp);
+                    window.location.href = '/providers?' + params.toString();
+                },
+                onError: function (err) {
+                    btn.disabled = false;
+                    retryBtn.style.display = 'inline-flex';
+                    status.textContent = err.message + ' Or click Open Map & List to search manually.';
+                }
+            });
         }
-
-        navigator.geolocation.getCurrentPosition(
-            function(pos) {
-                window.location.href = "/providers?latitude=" + pos.coords.latitude + "&longitude=" + pos.coords.longitude + "&radius=10";
-            },
-            function() {
-                window.location.href = "/providers";
-            }
-        );
-    }
-</script>
+    </script>
 
 </body>
+
 </html>

@@ -2,26 +2,26 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <body>
 
-<!-- Pinterest-Inspired Authentication Modal Fragment -->
-<div th:fragment="authModal" id="easysevaAuthModal" class="pinterest-modal-overlay" style="display: none;" aria-hidden="true" role="dialog">
+<!-- Editorial Pinterest-Inspired Authentication Modal Fragment -->
+<div th:fragment="authModal" id="easysevaAuthModal" class="pinterest-modal-overlay" style="display: none;" aria-hidden="true" role="dialog" aria-labelledby="authModalTitle">
     <div class="pinterest-modal-backdrop" onclick="closeAuthModal()"></div>
 
     <div class="pinterest-modal-dialog">
         <!-- Close Button -->
         <button type="button" class="pinterest-close-btn" onclick="closeAuthModal()" aria-label="Close modal">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="18" y1="6" x2="6" y2="18"></line>
                 <line x1="6" y1="6" x2="18" y2="18"></line>
             </svg>
         </button>
 
-        <!-- Brand Icon -->
+        <!-- Brand Seal -->
         <div class="pinterest-brand-icon">
-            <div class="brand-glyph">🌱</div>
+            <span class="brand-glyph">E</span>
         </div>
 
         <!-- Headline & Dynamic Subtitle -->
-        <h2 class="pinterest-title">Welcome to EasySeva</h2>
+        <h2 class="pinterest-title" id="authModalTitle">Welcome to EasySeva</h2>
         <p class="pinterest-subtitle" id="authModalSubtitle">
             Log in or create a free account to discover and directly connect with nearby verified providers.
         </p>
@@ -116,14 +116,10 @@
         </div>
     </div>
 
-    <!-- Embedded CSS & JS for frictionless, isolated, Pinterest styling -->
     <style>
         .pinterest-modal-overlay {
             position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
+            inset: 0;
             z-index: 9999;
             display: flex;
             align-items: center;
@@ -133,11 +129,8 @@
 
         .pinterest-modal-backdrop {
             position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(15, 23, 42, 0.6);
+            inset: 0;
+            background: rgba(28, 36, 32, 0.56);
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
             animation: pinterestFadeIn 0.25s ease-out;
@@ -145,15 +138,16 @@
 
         .pinterest-modal-dialog {
             position: relative;
-            background: #ffffff;
+            background: #FAF7F2;
             width: 100%;
             max-width: 440px;
             max-height: 90vh;
             overflow-y: auto;
-            border-radius: 28px;
-            padding: 36px 32px 28px;
-            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(0, 0, 0, 0.04);
-            animation: pinterestPopIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            border-radius: 26px;
+            border: 1px solid #E5DDD0;
+            padding: 36px 32px 26px;
+            box-shadow: 0 25px 60px -15px rgba(28, 36, 32, 0.32);
+            animation: pinterestPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
             text-align: center;
             z-index: 1;
         }
@@ -166,7 +160,7 @@
         @keyframes pinterestPopIn {
             from {
                 opacity: 0;
-                transform: scale(0.92) translateY(20px);
+                transform: scale(0.95) translateY(14px);
             }
             to {
                 opacity: 1;
@@ -181,9 +175,9 @@
             width: 36px;
             height: 36px;
             border-radius: 50%;
-            border: none;
-            background: #f1f5f9;
-            color: #64748b;
+            border: 1px solid #E5DDD0;
+            background: #FFFFFF;
+            color: #58645D;
             cursor: pointer;
             display: flex;
             align-items: center;
@@ -192,50 +186,52 @@
         }
 
         .pinterest-close-btn:hover {
-            background: #e2e8f0;
-            color: #0f172a;
-            transform: scale(1.05);
+            background: #F3EDE2;
+            color: #1C2420;
         }
 
         .pinterest-brand-icon {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 58px;
-            height: 58px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #e7f5eb 0%, #ccecd6 100%);
+            width: 54px;
+            height: 54px;
+            border-radius: 16px;
+            background: #1B4332;
+            color: #FAF7F2;
             margin-bottom: 14px;
-            box-shadow: 0 6px 16px rgba(24, 121, 78, 0.15);
+            box-shadow: 0 8px 20px rgba(27, 67, 50, 0.2);
         }
 
         .brand-glyph {
+            font-family: var(--font-display, Georgia, serif);
             font-size: 28px;
+            font-weight: 700;
         }
 
         .pinterest-title {
-            font-size: 26px;
-            font-weight: 800;
-            color: #173d2c;
-            letter-spacing: -0.5px;
+            font-family: var(--font-display, Georgia, serif);
+            font-size: 27px;
+            font-weight: 600;
+            color: #1C2420;
+            letter-spacing: -0.02em;
             margin-bottom: 6px;
         }
 
         .pinterest-subtitle {
-            font-size: 14px;
-            color: #64748b;
+            font-size: 13.5px;
+            color: #58645D;
             line-height: 1.5;
-            margin-bottom: 22px;
+            margin-bottom: 20px;
             padding: 0 8px;
         }
 
-        /* Pill Tab Switcher */
         .pinterest-tab-switcher {
             display: flex;
-            background: #f1f5f9;
+            background: #EFE8DB;
             padding: 4px;
             border-radius: 9999px;
-            margin-bottom: 22px;
+            margin-bottom: 20px;
         }
 
         .pinterest-tab {
@@ -243,22 +239,22 @@
             padding: 9px 16px;
             border: none;
             background: transparent;
-            font-size: 14px;
+            font-family: var(--font-sans, sans-serif);
+            font-size: 13.5px;
             font-weight: 600;
-            color: #64748b;
+            color: #58645D;
             border-radius: 9999px;
             cursor: pointer;
             transition: all 0.2s ease;
         }
 
         .pinterest-tab.active {
-            background: #ffffff;
-            color: #18794e;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            background: #FFFFFF;
+            color: #1B4332;
+            box-shadow: 0 2px 8px rgba(28, 36, 32, 0.08);
             font-weight: 700;
         }
 
-        /* Views */
         .pinterest-view {
             display: none;
             text-align: left;
@@ -269,9 +265,8 @@
             animation: pinterestFadeIn 0.2s ease-in;
         }
 
-        /* Inputs */
         .pinterest-field-group {
-            margin-bottom: 15px;
+            margin-bottom: 14px;
         }
 
         .pinterest-field-row {
@@ -282,40 +277,42 @@
 
         .pinterest-field-group label {
             display: block;
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 700;
-            color: #334155;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #58645D;
             margin-bottom: 5px;
-            letter-spacing: 0.2px;
         }
 
         .pinterest-input {
             width: 100%;
-            padding: 12px 16px;
-            border: 2px solid #e2e8f0;
-            border-radius: 14px;
+            padding: 11px 14px;
+            border: 1.5px solid #E5DDD0;
+            border-radius: 12px;
+            font-family: var(--font-sans, sans-serif);
             font-size: 14px;
-            color: #0f172a;
+            color: #1C2420;
             outline: none;
-            background: #ffffff;
-            transition: all 0.2s ease;
+            background: #FFFFFF;
+            transition: border-color 0.2s, box-shadow 0.2s;
             box-sizing: border-box;
         }
 
         .pinterest-input:focus {
-            border-color: #18794e;
-            box-shadow: 0 0 0 4px rgba(24, 121, 78, 0.12);
+            border-color: #1B4332;
+            box-shadow: 0 0 0 3px rgba(27, 67, 50, 0.1);
         }
 
-        /* Primary Button (Pill) */
         .pinterest-btn-primary {
             width: 100%;
-            height: 48px;
+            height: 46px;
             border: none;
             border-radius: 9999px;
-            background: #18794e;
-            color: #ffffff;
-            font-size: 15px;
+            background: #1B4332;
+            color: #FAF7F2;
+            font-family: var(--font-sans, sans-serif);
+            font-size: 14.5px;
             font-weight: 700;
             cursor: pointer;
             display: flex;
@@ -323,73 +320,63 @@
             justify-content: center;
             gap: 8px;
             transition: all 0.2s ease;
-            margin-top: 10px;
-            box-shadow: 0 4px 14px rgba(24, 121, 78, 0.25);
+            margin-top: 8px;
+            box-shadow: 0 4px 14px rgba(27, 67, 50, 0.22);
         }
 
         .pinterest-btn-primary:hover {
-            background: #13603e;
+            background: #123023;
             transform: translateY(-1px);
-            box-shadow: 0 6px 18px rgba(24, 121, 78, 0.32);
-        }
-
-        .pinterest-btn-primary:active {
-            transform: translateY(0);
         }
 
         .pinterest-btn-primary:disabled {
-            background: #94a3b8;
+            background: #8B9790;
             cursor: not-allowed;
             transform: none;
             box-shadow: none;
         }
 
-        /* Error banner */
         .pinterest-error-banner {
-            background: #fee2e2;
-            color: #b91c1c;
-            border: 1px solid #fecaca;
+            background: #F8ECE6;
+            color: #8C472B;
+            border: 1px solid rgba(194, 109, 74, 0.45);
             border-radius: 12px;
             padding: 10px 14px;
             font-size: 13px;
-            font-weight: 500;
+            font-weight: 600;
             margin-bottom: 16px;
             text-align: left;
             animation: pinterestFadeIn 0.2s;
         }
 
         .pinterest-switch-footer {
-            margin-top: 18px;
+            margin-top: 16px;
             text-align: center;
             font-size: 13px;
-            color: #64748b;
+            color: #58645D;
         }
 
         .pinterest-text-link {
             background: none;
             border: none;
-            color: #18794e;
+            color: #1B4332;
             font-weight: 700;
             font-size: 13px;
             cursor: pointer;
             padding: 0 4px;
-            text-decoration: none;
-        }
-
-        .pinterest-text-link:hover {
             text-decoration: underline;
         }
 
         .pinterest-provider-banner {
-            margin-top: 22px;
-            padding-top: 16px;
-            border-top: 1px solid #f1f5f9;
-            font-size: 12px;
-            color: #64748b;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #E5DDD0;
+            font-size: 12.5px;
+            color: #58645D;
         }
 
         .pinterest-provider-link {
-            color: #18794e;
+            color: #C26D4A;
             font-weight: 700;
             text-decoration: none;
             margin-left: 4px;
@@ -402,9 +389,9 @@
         .btn-spinner {
             width: 16px;
             height: 16px;
-            border: 2px solid rgba(255, 255, 255, 0.3);
+            border: 2px solid rgba(250, 247, 242, 0.35);
             border-radius: 50%;
-            border-top-color: #ffffff;
+            border-top-color: #FAF7F2;
             animation: pinterestSpin 0.7s linear infinite;
         }
 
@@ -418,7 +405,7 @@
                 border-radius: 22px;
             }
             .pinterest-title {
-                font-size: 22px;
+                font-size: 23px;
             }
             .pinterest-field-row {
                 grid-template-columns: 1fr;
@@ -458,7 +445,7 @@
             const modal = document.getElementById("easysevaAuthModal");
             modal.style.display = "flex";
             modal.setAttribute("aria-hidden", "false");
-            document.body.style.overflow = "hidden"; // Prevent page scrolling
+            document.body.style.overflow = "hidden";
         }
 
         function closeAuthModal() {
@@ -541,7 +528,6 @@
                     setBtnLoading(btn, false);
                 }
             } catch (err) {
-                // Fallback to standard form submission if network fetch fails
                 document.getElementById("ajaxLoginForm").submit();
             }
         }
@@ -591,16 +577,13 @@
             }
         }
 
-        // Close on ESC key
         document.addEventListener("keydown", function(e) {
             if (e.key === "Escape") {
                 closeAuthModal();
             }
         });
 
-        // Automatically bind protected links and handle requireAuth param
         document.addEventListener("DOMContentLoaded", function() {
-            // Intercept all protected links on the page when unauthenticated
             document.querySelectorAll(".protected-link").forEach(function(el) {
                 el.addEventListener("click", function(e) {
                     if (!isUserAuthenticated) {
@@ -613,7 +596,6 @@
                 });
             });
 
-            // Check if redirected from a protected route
             const urlParams = new URLSearchParams(window.location.search);
             if (urlParams.get("requireAuth") === "true") {
                 const redirectParam = urlParams.get("redirect") || "/providers";

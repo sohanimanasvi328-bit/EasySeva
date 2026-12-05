@@ -4,192 +4,96 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EasySeva | Service Provider Registration</title>
-
+    <link rel="stylesheet" href="/css/easyseva.css?v=2">
     <style>
-        :root {
-            --primary: #18794e;
-            --primary-hover: #13603e;
-            --primary-light: #e7f5eb;
-            --primary-dark: #173d2c;
-            --text-dark: #20302a;
-            --text-muted: #596a61;
-            --border-color: #e5ece6;
-            --bg-light: #f7faf7;
-            --white: #ffffff;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background: var(--bg-light);
-            color: var(--text-dark);
-            min-height: 100vh;
-        }
-
-        header {
-            padding: 16px 8%;
-            background: white;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .logo {
-            color: var(--primary);
-            font-size: 24px;
-            font-weight: 800;
-            text-decoration: none;
-        }
-
-        .auth-container {
-            max-width: 680px;
-            margin: 40px auto;
-            padding: 35px 30px;
-            background: white;
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
-            width: 90%;
+        .auth-shell {
+            max-width: 720px;
+            margin: 48px auto;
+            padding: 38px 34px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 26px;
+            box-shadow: var(--shadow-md);
+            width: calc(100% - 32px);
         }
 
         .auth-header {
             text-align: center;
-            margin-bottom: 25px;
+            margin-bottom: 26px;
         }
 
         .auth-header h1 {
-            font-size: 26px;
-            color: var(--primary-dark);
+            font-size: 30px;
             margin-bottom: 6px;
         }
 
         .auth-header p {
-            color: var(--text-muted);
+            color: var(--ink-muted);
             font-size: 14px;
         }
 
         .alert-error {
-            background: #fee2e2;
-            color: #b91c1c;
-            padding: 12px;
-            border-radius: 8px;
-            font-size: 14px;
-            margin-bottom: 20px;
-            border: 1px solid #fca5a5;
+            background: var(--terracotta-soft);
+            color: var(--terracotta-deep);
+            border: 1px solid rgba(194, 109, 74, 0.45);
+            padding: 12px 14px;
+            border-radius: 12px;
+            font-size: 13.5px;
+            font-weight: 600;
+            margin-bottom: 18px;
         }
 
         .field-error {
-            color: #dc2626;
+            color: var(--terracotta-deep);
             font-size: 12px;
-            margin-top: 4px;
+            font-weight: 600;
         }
 
         .section-title {
-            font-size: 16px;
-            font-weight: 700;
-            color: var(--primary);
-            margin: 20px 0 12px;
-            padding-bottom: 6px;
-            border-bottom: 1px solid var(--border-color);
+            font-family: var(--font-display);
+            font-size: 19px;
+            font-weight: 600;
+            color: var(--forest);
+            margin: 24px 0 14px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
         }
 
         .form-row {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 15px;
-        }
-
-        .form-group {
-            margin-bottom: 16px;
-        }
-
-        .form-group label {
-            display: block;
-            font-size: 13px;
-            font-weight: 600;
-            margin-bottom: 5px;
-            color: var(--text-dark);
-        }
-
-        .form-control {
-            width: 100%;
-            padding: 10px 14px;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            font-size: 14px;
-            outline: none;
-            transition: border-color 0.2s;
-        }
-
-        .form-control:focus {
-            border-color: var(--primary);
+            gap: 16px;
         }
 
         .gps-helper {
-            background: var(--primary-light);
-            border: 1px dashed var(--primary);
-            border-radius: 8px;
-            padding: 12px;
-            margin-bottom: 15px;
+            background: var(--forest-soft);
+            border: 1px dashed var(--forest-border);
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
+            gap: 12px;
             flex-wrap: wrap;
         }
 
-        .btn-gps {
-            background: var(--primary);
-            color: white;
-            border: none;
-            padding: 8px 14px;
-            border-radius: 6px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .btn-gps:hover {
-            background: var(--primary-hover);
-        }
-
-        .btn-submit {
-            width: 100%;
-            padding: 14px;
-            background: var(--primary);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: background 0.2s;
-            margin-top: 15px;
-        }
-
-        .btn-submit:hover {
-            background: var(--primary-hover);
-        }
-
         .auth-footer {
-            margin-top: 25px;
-            text-align: center;
-            font-size: 14px;
-            color: var(--text-muted);
-            border-top: 1px solid var(--border-color);
+            margin-top: 26px;
             padding-top: 20px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            font-size: 13.5px;
+            color: var(--ink-muted);
         }
 
         .auth-footer a {
-            color: var(--primary);
+            color: var(--forest);
+            font-weight: 700;
             text-decoration: none;
-            font-weight: 600;
         }
 
-        @media (max-width: 600px) {
+        @media (max-width: 620px) {
             .form-row {
                 grid-template-columns: 1fr;
             }
@@ -199,15 +103,14 @@
 
 <body>
 
-<header>
-    <a href="/" class="logo">EasySeva</a>
-</header>
+<div th:replace="~{fragments/navbar :: navbar('register')}"></div>
 
 <main>
-    <div class="auth-container">
+    <div class="auth-shell">
         <div class="auth-header">
+            <span class="eyebrow">Business Onboarding</span>
             <h1>Register as Service Provider</h1>
-            <p>Publish your services, address, coordinates, and contact channels</p>
+            <p>Publish your services, address, coordinates, and direct contact channels</p>
         </div>
 
         <div th:if="${errorMessage != null}" class="alert-error" th:text="${errorMessage}">
@@ -215,18 +118,18 @@
         </div>
 
         <form action="/register/provider" method="post" th:object="${providerRequest}">
-            <div class="section-title">1. Business & Service Details</div>
+            <div class="section-title">1. Business &amp; Service Details</div>
 
-            <div class="form-group">
-                <label for="name">Business / Provider Name *</label>
-                <input type="text" id="name" th:field="*{name}" class="form-control" placeholder="e.g. Royal Electrical Works or Dr. Patel Clinic" required>
+            <div class="form-field" style="margin-bottom: 16px;">
+                <label for="name" class="form-label">Business / Provider Name *</label>
+                <input type="text" id="name" th:field="*{name}" class="input-control" placeholder="e.g. Royal Electrical Works or Dr. Patel Clinic" required>
                 <div class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
             </div>
 
             <div class="form-row">
-                <div class="form-group">
-                    <label for="category">Service Category *</label>
-                    <select id="category" th:field="*{category}" class="form-control" required>
+                <div class="form-field" style="margin-bottom: 16px;">
+                    <label for="category" class="form-label">Service Category *</label>
+                    <select id="category" th:field="*{category}" class="input-control" required>
                         <option value="">Select Category</option>
                         <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.icon + ' ' + cat.name}">
                             Healthcare
@@ -235,93 +138,93 @@
                     <div class="field-error" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></div>
                 </div>
 
-                <div class="form-group">
-                    <label for="availability">Availability Status *</label>
-                    <input type="text" id="availability" th:field="*{availability}" class="form-control" placeholder="e.g. Available Now or Mon-Sat 9AM-8PM" required>
+                <div class="form-field" style="margin-bottom: 16px;">
+                    <label for="availability" class="form-label">Availability Status *</label>
+                    <input type="text" id="availability" th:field="*{availability}" class="input-control" placeholder="e.g. Available Now or Mon-Sat 9AM-8PM" required>
                 </div>
             </div>
 
-            <div class="form-group">
-                <label for="description">Services Offered & Description</label>
-                <textarea id="description" th:field="*{description}" class="form-control" rows="3" placeholder="Describe the services you provide, specializations, warranties, etc."></textarea>
+            <div class="form-field" style="margin-bottom: 16px;">
+                <label for="description" class="form-label">Services Offered &amp; Description</label>
+                <textarea id="description" th:field="*{description}" class="input-control" rows="3" placeholder="Describe the services you provide, specializations, warranties, etc."></textarea>
             </div>
 
             <div class="section-title">2. Contact Channels</div>
 
             <div class="form-row">
-                <div class="form-group">
-                    <label for="phone">Calling Phone Number *</label>
-                    <input type="tel" id="phone" th:field="*{phone}" class="form-control" placeholder="+91 98765 43210" required>
+                <div class="form-field" style="margin-bottom: 16px;">
+                    <label for="phone" class="form-label">Calling Phone Number *</label>
+                    <input type="tel" id="phone" th:field="*{phone}" class="input-control" placeholder="+91 98765 43210" required>
                     <div class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
                 </div>
 
-                <div class="form-group">
-                    <label for="whatsappNumber">WhatsApp Number (Optional)</label>
-                    <input type="tel" id="whatsappNumber" th:field="*{whatsappNumber}" class="form-control" placeholder="e.g. 9876543210">
+                <div class="form-field" style="margin-bottom: 16px;">
+                    <label for="whatsappNumber" class="form-label">WhatsApp Number (Optional)</label>
+                    <input type="tel" id="whatsappNumber" th:field="*{whatsappNumber}" class="input-control" placeholder="e.g. 9876543210">
                 </div>
             </div>
 
             <div class="form-row">
-                <div class="form-group">
-                    <label for="websiteUrl">Official Website URL (Optional)</label>
-                    <input type="url" id="websiteUrl" th:field="*{websiteUrl}" class="form-control" placeholder="https://example.com">
+                <div class="form-field" style="margin-bottom: 16px;">
+                    <label for="websiteUrl" class="form-label">Official Website URL (Optional)</label>
+                    <input type="url" id="websiteUrl" th:field="*{websiteUrl}" class="input-control" placeholder="https://your-business-website.in">
                 </div>
 
-                <div class="form-group">
-                    <label for="externalBookingUrl">External App / Booking URL (Optional)</label>
-                    <input type="url" id="externalBookingUrl" th:field="*{externalBookingUrl}" class="form-control" placeholder="https://booking.example.com">
+                <div class="form-field" style="margin-bottom: 16px;">
+                    <label for="externalBookingUrl" class="form-label">External App / Booking URL (Optional)</label>
+                    <input type="url" id="externalBookingUrl" th:field="*{externalBookingUrl}" class="input-control" placeholder="https://your-booking-portal.in">
                 </div>
             </div>
 
-            <div class="section-title">3. Location & GPS Coordinates</div>
+            <div class="section-title">3. Location &amp; GPS Coordinates</div>
 
-            <div class="form-group">
-                <label for="address">Full Address / Landmark *</label>
-                <input type="text" id="address" th:field="*{address}" class="form-control" placeholder="e.g. Shop 12, Stadium Commerce Centre, Navrangpura, Ahmedabad" required>
+            <div class="form-field" style="margin-bottom: 16px;">
+                <label for="address" class="form-label">Full Address / Landmark *</label>
+                <input type="text" id="address" th:field="*{address}" class="input-control" placeholder="e.g. Shop 12, MG Road, Indiranagar, Bengaluru" required>
                 <div class="field-error" th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></div>
             </div>
 
             <div class="gps-helper">
-                <span style="font-size: 13px; color: var(--primary-dark);">
-                    📍 <strong>Auto-detect coordinates:</strong> Click to detect your current shop/office GPS position:
+                <span style="font-size: 13px; color: var(--forest);" id="providerGpsLabel">
+                    📍 <strong>Auto-detect coordinates:</strong> Capture your current shop/office GPS position:
                 </span>
-                <button type="button" class="btn-gps" onclick="detectProviderGps()">🎯 Detect My Coordinates</button>
+                <button type="button" class="btn btn-forest btn-sm" onclick="detectProviderGps()">🎯 Detect My Coordinates</button>
             </div>
 
             <div class="form-row">
-                <div class="form-group">
-                    <label for="latitude">Latitude (e.g. 23.0381)</label>
-                    <input type="number" step="0.000001" id="latitude" th:field="*{latitude}" class="form-control" placeholder="23.0381">
+                <div class="form-field" style="margin-bottom: 16px;">
+                    <label for="latitude" class="form-label">Latitude</label>
+                    <input type="number" step="0.000001" id="latitude" th:field="*{latitude}" class="input-control" placeholder="e.g. 12.9716">
                 </div>
 
-                <div class="form-group">
-                    <label for="longitude">Longitude (e.g. 72.5539)</label>
-                    <input type="number" step="0.000001" id="longitude" th:field="*{longitude}" class="form-control" placeholder="72.5539">
+                <div class="form-field" style="margin-bottom: 16px;">
+                    <label for="longitude" class="form-label">Longitude</label>
+                    <input type="number" step="0.000001" id="longitude" th:field="*{longitude}" class="input-control" placeholder="e.g. 77.5946">
                 </div>
             </div>
 
             <div class="section-title">4. Login Credentials</div>
 
-            <div class="form-group">
-                <label for="email">Account Email *</label>
-                <input type="email" id="email" th:field="*{email}" class="form-control" placeholder="provider@example.com" required>
+            <div class="form-field" style="margin-bottom: 16px;">
+                <label for="email" class="form-label">Account Email *</label>
+                <input type="email" id="email" th:field="*{email}" class="input-control" placeholder="provider@example.com" required>
                 <div class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
             </div>
 
             <div class="form-row">
-                <div class="form-group">
-                    <label for="password">Password *</label>
-                    <input type="password" id="password" th:field="*{password}" class="form-control" placeholder="••••••••" required>
+                <div class="form-field" style="margin-bottom: 16px;">
+                    <label for="password" class="form-label">Password *</label>
+                    <input type="password" id="password" th:field="*{password}" class="input-control" placeholder="••••••••" required>
                     <div class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
                 </div>
 
-                <div class="form-group">
-                    <label for="confirmPassword">Confirm Password *</label>
-                    <input type="password" id="confirmPassword" th:field="*{confirmPassword}" class="form-control" placeholder="••••••••" required>
+                <div class="form-field" style="margin-bottom: 16px;">
+                    <label for="confirmPassword" class="form-label">Confirm Password *</label>
+                    <input type="password" id="confirmPassword" th:field="*{confirmPassword}" class="input-control" placeholder="••••••••" required>
                 </div>
             </div>
 
-            <button type="submit" class="btn-submit">Register as Provider</button>
+            <button type="submit" class="btn btn-forest btn-lg" style="width: 100%; margin-top: 8px;">Register as Provider →</button>
         </form>
 
         <div class="auth-footer">
@@ -329,6 +232,8 @@
         </div>
     </div>
 </main>
+
+<div th:replace="~{fragments/navbar :: footer}"></div>
 
 <script>
     function detectProviderGps() {
